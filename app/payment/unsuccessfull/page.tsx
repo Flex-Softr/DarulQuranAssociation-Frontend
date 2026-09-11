@@ -64,7 +64,7 @@ function PaymentUnsuccessfulContent(): React.ReactElement {
               </div>
               <div>
                 <p className="font-semibold text-gray-900 mb-1">{t('paymentFailHotline')}</p>
-                <p className="text-gray-700">+8809610-001089</p>
+                <p className="text-gray-700">+8801712583080, +8801755021684</p>
                 <p className="text-sm text-gray-600">{t('paymentFailOperatingHours')}</p>
               </div>
             </div>
@@ -76,7 +76,7 @@ function PaymentUnsuccessfulContent(): React.ReactElement {
               </div>
               <div>
                 <p className="font-semibold text-gray-900 mb-1">{t('paymentFailEmail')}</p>
-                <p className="text-gray-700">contact@assunnahfoundation.org</p>
+                <p className="text-gray-700">info@darulquranbd.org</p>
               </div>
             </div>
           </div>

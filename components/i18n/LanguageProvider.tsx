@@ -59,9 +59,16 @@ const DICT: Dictionary = {
   
   // Hero section
   heroTitle: { bn: 'দারুল কুরআন ফাউন্ডেশন', en: 'Darul Quran Foundation', ar: 'مؤسسة دار القرآن' },
-  heroSubtitle: { bn: 'একটি অরাজনৈতিক, অলাভজনক শিক্ষা, দাওয়াহ ও পূর্ণ মানবকল্যাণে নিবেদিত সেবামূলক বেসরকারি-নিবন্ধিত প্রতিষ্ঠান', en: 'A non-political, non-profit educational, da\'wah and full human welfare dedicated service-oriented private-registered organization', ar: 'منظمة خدمية خاصة مسجلة غير سياسية وغير ربحية مكرسة للتعليم والدعوة والرفاهية الإنسانية الكاملة' },
-  regNo: { bn: 'এস-১৩১১১/২০১৯', en: 'S-13111/2019', ar: 'S-13111/2019' },
+  associationName: { bn: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশন', en: 'Darul Quran Welfare Association', ar: 'جمعية دار القرآن الخيرية' },
+  associationSubtitle: { bn: 'একটি অরাজনৈতিক, অলাভজনক মানবকল্যাণে নিবেদিত সেবামূলক প্রতিষ্ঠান।', en: 'A non-political, non-profit welfare organization dedicated to human well-being.', ar: 'مؤسسة خدمية غير سياسية وغير ربحية مكرسة لخدمة ورفاهية الإنسانية.' },
+  heroSubtitle: { bn: 'একটি অরাজনৈতিক, অলাভজনক মানবকল্যাণে নিবেদিত সেবামূলক প্রতিষ্ঠান', en: 'A non-political, non-profit welfare organization dedicated to human well-being', ar: 'مؤسسة خدمية غير سياسية وغير ربحية مكرسة لخدمة ورفاهية الإنسانية' },
+  regNo: { bn: 'ম-01941', en: 'M-01941', ar: 'M-01941' },
   regNoLabel: { bn: 'নিবন্ধন নম্বর', en: 'Registration No', ar: 'رقم التسجيل' },
+  regDate: { bn: '০১/০৩/২০১২ইং', en: '01/03/2012', ar: '01/03/2012م' },
+  regDateLabel: { bn: 'নিবন্ধন তারিখ', en: 'Registration Date', ar: 'تاريخ التسجيل' },
+  establishedDate: { bn: '১২/০৩/২০১৩ইং', en: '12/03/2013', ar: '12/03/2013م' },
+  establishedDateLabel: { bn: 'প্রতিষ্ঠাকাল', en: 'Established', ar: 'تاريخ التأسيس' },
+  founderName: { bn: 'শায়খ মাহবুবুল কারীম (হাফিজাহুল্লাহ)', en: 'Shaykh Mahbubul Karim (Hafizahullah)', ar: 'الشيخ محبوب الكريم (حفظه الله)' },
   learnMore: { bn: 'আরও জানুন', en: 'Learn More', ar: 'اعرف المزيد' },
 
   // Impact Video section
@@ -97,12 +104,12 @@ const DICT: Dictionary = {
   donationNote: { bn: 'দারুল কুরআন ফাউন্ডেশনে দান করতে করেই আপনি', en: 'You are donating to Darul Quran Foundation', ar: 'أنت تتبرع لمؤسسة دار القرآن' },
   clickForDetails: { bn: 'বিস্তারিত জানতে ক্লিক করুন', en: 'Click for details', ar: 'انقر للتفاصيل' },
   
-  // Donation purposes
+  // Donation purposes & Hard coded items
   orphanResponsibility: { bn: 'এতিমদের দায়িত্ব গ্রহণ', en: 'Orphan Responsibility', ar: 'رعاية الأيتام' },
   deprivedStudents: { bn: 'সুবিধাবঞ্চিত ছাত্রদের দায়িত্ব গ্রহণ', en: 'Deprived Students Support', ar: 'دعم الطلاب المحرومين' },
   widowResponsibility: { bn: 'বিধবা নারীর দায়িত্ব গ্রহণ', en: 'Widow Support', ar: 'رعاية الأرامل' },
   rehabilitationPoorFamily: { bn: 'দরিদ্র পরিবারের পুনর্বাসন', en: 'Poor Family Rehabilitation', ar: 'إعادة تأهيل الأسر الفقيرة' },
-  tubeWellInstall: { bn: 'নলকূপ খনন', en: 'Tube Well Installation', ar: 'حفر الآبار' },
+  tubeWellInstall: { bn: 'নলকূপ স্থাপন', en: 'Tube Well Installation', ar: 'حفر وتركيب الآبار' },
   wuduPlaceInstall: { bn: 'ওযুখানা স্থাপন', en: 'Ablution Place Installation', ar: 'إنشاء أماكن الوضوء' },
   dowryResponsibility: { bn: 'দায়গ্রস্ত কন্যার বিবাহ', en: 'Dowry Support', ar: 'دعم المهور' },
   skillDevelopment: { bn: 'স্কিল ডেভেলপমেন্ট', en: 'Skill Development', ar: 'تنمية المهارات' },
@@ -113,59 +120,267 @@ const DICT: Dictionary = {
   generalFund: { bn: 'সাধারণ তহবিল', en: 'General Fund', ar: 'الصندوق العام' },
   iftarProgram: { bn: 'ইফতার প্রোগ্রাম', en: 'Iftar Program', ar: 'برنامج الإفطار' },
   qurbaniProgram: { bn: 'কুরবানী প্রোগ্রাম', en: 'Qurbani Program', ar: 'برنامج الأضحية' },
-  emergencyRelief: { bn: 'দুর্যোগে জরুরি ত্রাণ', en: 'Emergency Relief', ar: 'الإغاثة الطارئة' },
+  emergencyRelief: { bn: 'দুর্যোগে জরুরি ত্রাণ বিতরণ', en: 'Emergency Relief Distribution', ar: 'توزيع الإغاثة الطارئة' },
   shelterlessHousing: { bn: 'গৃহহীনদের গৃহ নির্মাণ', en: 'Housing for Homeless', ar: 'بناء مساكن للمشردين' },
-  
+  donationFund: { bn: 'দানের তহবিল', en: 'Donation Fund', ar: 'صندوق التبرعات' },
+  danerTohobilBayerKhat: { bn: 'দানের তহবিল – ব্যয়ের খাত', en: 'Donation Funds – Expenditure Categories', ar: 'صناديق التبرعات – مجالات المصروفات' },
+  nolkupSthapon: { bn: 'নলকূপ স্থাপন', en: 'Tube Well Installation', ar: 'حفر وتركيب الآبار' },
+  durjogeJoruriTran: { bn: 'দুর্যোগে জরুরী ত্রাণ বিতরণ', en: 'Emergency Relief Distribution in Disasters', ar: 'توزيع الإغاثة الطارئة في الكوارث' },
+  callNow: { bn: 'কল করুন', en: 'Call Now', ar: 'اتصل الآن' },
+
+  // Bank Account Information
+  bankInfoTitle: { bn: 'ব্যাংক বিবরণী', en: 'Bank Account Information', ar: 'معلومات الحساب المصرفي' },
+  bankInfoSubtitle: { bn: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশনের যেকোনো তহবিলে সরাসরি ব্যাংক অ্যাকাউন্টের মাধ্যমে অনুদান পাঠানো যাবে', en: 'Donations can be sent directly via bank account to any fund of Darul Quran Welfare Association', ar: 'يمكن إرسال التبرعات مباشرة عبر الحساب البنكي لأي من صناديق جمعية دار القرآن' },
+  bankNameLabel: { bn: 'ব্যাংক', en: 'Bank', ar: 'البنك' },
+  bankNameValue: { bn: 'Islami Bank Bangladesh PLC', en: 'Islami Bank Bangladesh PLC', ar: 'Islami Bank Bangladesh PLC' },
+  accountNameLabel: { bn: 'অ্যাকাউন্টের নাম', en: 'Account Name', ar: 'اسم الحساب' },
+  accountNameValue: { bn: 'DARUL QURAN WELFARE ASSOCIATION', en: 'DARUL QURAN WELFARE ASSOCIATION', ar: 'DARUL QURAN WELFARE ASSOCIATION' },
+  branchLabel: { bn: 'শাখা', en: 'Branch', ar: 'الفرع' },
+  branchValue: { bn: 'Mymensingh', en: 'Mymensingh', ar: 'Mymensingh' },
+  accountNumberLabel: { bn: 'অ্যাকাউন্ট নম্বর', en: 'Account Number', ar: 'رقم الحساب' },
+  accountNumberValue: { bn: '20507770296863508', en: '20507770296863508', ar: '20507770296863508' },
+  routingNumberLabel: { bn: 'রাউটিং নম্বর', en: 'Routing Number', ar: 'رقم التوجيه' },
+  routingNumberValue: { bn: '125270607', en: '125270607', ar: '125270607' },
+  swiftCodeLabel: { bn: 'সুইফট কোড', en: 'Swift Code', ar: 'رمز سويفت' },
+  swiftCodeValue: { bn: 'IBBLBDDH140', en: 'IBBLBDDH140', ar: 'IBBLBDDH140' },
+  contactPhoneLabel: { bn: 'যোগাযোগ', en: 'Contact', ar: 'الاتصال' },
+  contactPhoneValue: { bn: '+8801712583080 , +8801755021684', en: '+8801712583080 , +8801755021684', ar: '+8801712583080 , +8801755021684' },
+
   // About section
-  aboutIntro1: { bn: 'দারুল কুরআন ফাউন্ডেশন শিক্ষা, দাওয়াহ ও পূর্ণ মানবকল্যাণে নিবেদিত একটি অরাজনৈতিক ও অলাভজনক সেবামূলক প্রতিষ্ঠান। নিবন্ধন নম্বর: এস-১৩১১১/২০১৯। ২০১৯ সালে শায়খ আহমাদুল্লাহ (হাফিযাহুল্লাহ) এই প্রতিষ্ঠানটি প্রতিষ্ঠা করেন।', en: 'Darul Quran Foundation is a non-political and non-profit service organization dedicated to education, da\'wah and full human welfare. Registration No: S-13111/2019. Sheikh Ahmadullah (Hafizahullah) established this organization in 2019.', ar: 'مؤسسة دار القرآن هي منظمة خدمية غير سياسية وغير ربحية مكرسة للتعليم والدعوة والرفاهية الإنسانية الكاملة. رقم التسجيل: S-13111/2019. أسس الشيخ أحمد الله (حفظه الله) هذه المنظمة في عام 2019.' },
-  aboutIntro2: { bn: 'এই প্রতিষ্ঠান মানবতার শিক্ষা, মানুষের মুক্তি ও শান্তির দাওয়াহ, মানবকল্যাণের আদর্শ, সামাজিক সেবা, মসজিদ-সংস্কার, অনাথ সহায়তা এবং দারিদ্র্য মোকাবিলাসহ নানাবিধ কল্যাণমূলক কাজ পরিচালনা করছে।', en: 'This organization is conducting various welfare activities including education for humanity, da\'wah for human liberation and peace, ideals of human welfare, social services, mosque renovation, orphan support and poverty alleviation.', ar: 'تقوم هذه المنظمة بأنشطة رفاهية متنوعة تشمل تعليم الإنسانية والدعوة لتحرير الإنسان والسلام ومثل الرفاهية الإنسانية والخدمات الاجتماعية وتجديد المساجد ودعم الأيتام ومكافحة الفقر.' },
-  aboutIntro3: { bn: 'লক্ষ্য ও উদ্দেশ্য—সুন্নাহভিত্তিক জীবন ও সমাজ গঠন করা এবং বিভিন্ন ইসলামী প্রজেক্টের বিস্তারের মাধ্যমে মানবতার কল্যাণে কাজ করা।', en: 'Goal and Objective—To build a Sunnah-based life and society and work for the welfare of humanity through the expansion of various Islamic projects.', ar: 'الهدف والغاية—بناء حياة ومجتمع قائم على السنة والعمل لرفاهية الإنسانية من خلال توسيع المشاريع الإسلامية المختلفة.' },
-  
+  aboutIntro1: {
+    bn: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশন, শিক্ষা, দাওয়াহ ও মানবকল্যাণে নিবেদিত একটি অরাজনৈতিক ও অলাভজনক সেবামূলক প্রতিষ্ঠান। নিবন্ধন নম্বর: ম-01941, নিবন্ধন তারিখ: ০১/০৩/২০১২ইং। ২০১২ইং সালে শায়খ মাহবুবুল কারীম (হাফিজাহুল্লাহ) এই প্রতিষ্ঠানটি প্রতিষ্ঠা করেন।',
+    en: 'Darul Quran Welfare Association is a non-political and non-profit welfare organization dedicated to education, da\'wah, and human welfare. Registration No: M-01941, Registration Date: 01/03/2012. Shaykh Mahbubul Karim (Hafizahullah) founded this organization in 2012.',
+    ar: 'جمعية دار القرآن الخيرية هي مؤسسة خدمية غير سياسية وغير ربحية مكرسة للتعليم والدعوة والرفاهية الإنسانية. رقم التسجيل: M-01941، تاريخ التسجيل: 01/03/2012م. أسس الشيخ محبوب الكريم (حفظه الله) هذه المؤسسة في عام 2012م.'
+  },
+  aboutIntro2: {
+    bn: 'এই প্রতিষ্ঠান মানবতার শিক্ষা, দাওয়াহ ও মানবকল্যাণে সাধ্যমত সেবামূলক সামাজিক কার্যক্রম পরিচালনা করছে। এতিম ও হতদরিদ্রদের জীবন উন্নয়ন কল্পে তাদের ভরণ-পোষণের দায়িত্ব নিয়ে বৃত্তিমূলক কারিগরি প্রশিক্ষণের মাধ্যমে তাদের সুনাগরিক হিসেবে গড়ে তুলছে। পবিত্র রমজানে রোজাদারদের জন্য ইফতারের আয়োজন, দরিদ্রদের মাঝে কুরবানীর গুশত বিতরণ, বিশুদ্ধ পানির জন্য নলকূপ স্থাপন, অজুখানা, মসজিদ ও এতিমখানার নির্মাণসহ সামাজিক বিভিন্ন সেবামূলক ও নানাবিধ কল্যাণমূলক কাজ পরিচালনা করছে।',
+    en: 'This organization conducts welfare social activities to the best of its ability in education for humanity, da\'wah, and human welfare. Aiming to improve the lives of orphans and the destitute, it takes responsibility for their maintenance and nurtures them into responsible citizens through vocational and technical training. It conducts various social services and welfare activities including organizing iftar for fasting people in holy Ramadan, distributing Qurbani meat among the poor, installing tube wells for pure water, and constructing ablution places, mosques, and orphanages.',
+    ar: 'تقوم هذه الجمعية بأنشطة اجتماعية خدمية قدر المستطاع في تعليم الإنسانية والدعوة والرفاهية الإنسانية. من أجل تحسين حياة الأيتام والمحتاجين، تتولى رعايتهم وتربيتهم ليصبحوا مواطنين صالحين من خلال التدريب المهني والفني. كما تدير مختلف الأعمال الخدمية والخيرية بما في ذلك تنظيم الإفطار للصائمين في شهر رمضان المبارك، وتوزيع لحوم الأضاحي على الفقراء، وحفر الآبار للمياه النقية، وبناء أماكن الوضوء والمساجد ودور الأيتام.'
+  },
+  aboutIntro3: {
+    bn: 'লক্ষ্য ও উদ্দেশ্য— কুরআন-সুন্নাহর ভিত্তিতে আলোকিত জীবন ও সমাজ গঠন করা।',
+    en: 'Goal and Objective— To build an enlightened life and society on the foundation of the Quran and Sunnah.',
+    ar: 'الهدف والغاية— بناء حياة ومجتمع مستنير على أساس القرآن والسنة.'
+  },
+
   // Policy Tabs
   policyAndIdeals: { bn: 'নীতি ও আদর্শ', en: 'Policy & Ideals', ar: 'السياسة والمثل' },
   vision: { bn: 'ভিশন', en: 'Vision', ar: 'الرؤية' },
+  mission: { bn: 'মিশন', en: 'Mission', ar: 'الرسالة' },
   faq: { bn: 'প্রশ্নোত্তর', en: 'FAQ', ar: 'الأسئلة الشائعة' },
-  policy1: { bn: 'পবিত্র কুরআন ও রাসুলের সুন্নাহর আলোকে নীতি ও আদর্শ।', en: 'Policy and ideals based on the Holy Quran and the Sunnah of the Prophet.', ar: 'السياسة والمثل المستندة إلى القرآن الكريم وسنة الرسول.' },
-  policy2: { bn: 'ইসলামের প্রাথমিক যুগের শ্রেষ্ঠ মুসলিমদের অনুসরণ।', en: 'Following the best Muslims of the early Islamic era.', ar: 'اتباع أفضل المسلمين في العصر الإسلامي المبكر.' },
-  policy3: { bn: 'ঐক্য, সংহতি ও পারস্পরিক আন্তরিক নীতি মেনে চলা।', en: 'Adhering to unity, solidarity and mutual respect.', ar: 'الالتزام بالوحدة والتضامن والاحترام المتبادل.' },
-  policy4: { bn: 'সমাজের জন্য সহায়তামূলক ও মানবিক চেতনায় কাজ।', en: 'Working with a supportive and humanitarian spirit for society.', ar: 'العمل بروح داعمة وإنسانية للمجتمع.' },
-  policy5: { bn: 'দাওয়াহ, শিক্ষা ও কল্যাণমুখী কার্যক্রমে জোর দেয়া।', en: 'Emphasizing da\'wah, education and welfare activities.', ar: 'التركيز على الدعوة والتعليم وأنشطة الرفاهية.' },
-  policy6: { bn: 'সব মানুষের জন্য সেবা – বর্ণ, ধর্ম বা গোত্র নির্বিশেষে।', en: 'Service for all people – regardless of color, religion or ethnicity.', ar: 'الخدمة لجميع الناس - بغض النظر عن اللون أو الدين أو العرق.' },
-  vision1: { bn: 'সুন্নাহভিত্তিক জ্ঞানচর্চা ও কর্মের মাধ্যমে সত্যিকার ইসলামি জীবন গড়ে তোলা।', en: 'Building a true Islamic life through Sunnah-based knowledge and practice.', ar: 'بناء حياة إسلامية حقيقية من خلال المعرفة والعمل القائم على السنة.' },
-  vision2: { bn: 'শিক্ষা, দাওয়াহ ও মানবকল্যাণকে প্রযুক্তি-সমর্থ আধুনিক পদ্ধতিতে এগিয়ে নেয়া।', en: 'Advancing education, da\'wah and human welfare through technology-supported modern methods.', ar: 'تطوير التعليم والدعوة والرفاهية الإنسانية من خلال الأساليب الحديثة المدعومة بالتكنولوجيا.' },
+  policy1: {
+    bn: 'কুরআন ও সুন্নাহর আলোকে নীতি নির্ধারণ।',
+    en: 'Formulating policies in light of the Quran and Sunnah.',
+    ar: 'تحديد السياسات في ضوء القرآن والسنة.'
+  },
+  policy2: {
+    bn: 'দেশ ও জাতির কল্যাণে রাষ্ট্রীয় আইন মেনে চলা।',
+    en: 'Abiding by state laws for the welfare of the country and the nation.',
+    ar: 'الالتزام بقوانين الدولة لصالح البلاد والأمة.'
+  },
+  policy3: {
+    bn: 'আন্তরিকতা ও সততার ভিত্তিতে সকল কার্যক্রম বাস্তবায়ন করা।',
+    en: 'Implementing all activities on the foundation of sincerity and honesty.',
+    ar: 'تنفيذ جميع الأنشطة على أساس الإخلاص والنزاهة.'
+  },
+  policy4: {
+    bn: 'সচেতনতা মূলক বিভিন্ন কার্যক্রমে সমাজের সকলকে উদ্বুদ্ধ করা।',
+    en: 'Inspiring all members of society through various awareness-raising activities.',
+    ar: 'تحفيز جميع أفراد المجتمع من خلال مختلف البرامج التوعوية.'
+  },
+  policy5: {
+    bn: 'দাওয়াহ, শিক্ষা ও কল্যাণমুখী কার্যক্রমে সর্বদা অগ্রণী ভূমিকা পালন করা।',
+    en: 'Always playing a leading role in da\'wah, educational, and welfare activities.',
+    ar: 'القيام دائماً بدور ريادي في الأنشطة الدعوية والتعليمية والخيرية.'
+  },
+  policy6: {
+    bn: 'ধর্ম, বর্ণ, বা গোত্র নির্বিশেষে সকল মানুষের জন্য সেবা নিশ্চিত করা।',
+    en: 'Ensuring services for all people regardless of religion, race, or caste.',
+    ar: 'ضمان تقديم الخدمات لجميع الناس بغض النظر عن الدين أو العرق أو القبيلة.'
+  },
+  vision1: {
+    bn: 'কুরআন-সুন্নাহর ভিত্তিতে আলোকিত সমাজ গঠনের পাশাপাশি বৃত্তিমূলক কারিগরি প্রশিক্ষণের মাধ্যমে বেকার যুবকদের আত্মনির্ভরশীল করে গড়ে তোলা।',
+    en: 'To build an enlightened society on the foundation of the Quran and Sunnah, while making unemployed youth self-reliant through vocational and technical training.',
+    ar: 'بناء مجتمع مستنير على أساس القرآن والسنة، إلى جانب جعل الشباب العاطلين عن العمل معتمدين على أنفسهم من خلال التدريب المهني والفني.'
+  },
+  mission1: {
+    bn: 'অবহেলিত, অসহায় এতিমদের আদর্শ ও সুনাগরিক হিসেবে গড়ে তুলতে তাদের জন্য ধর্মীয় ও আধুনিক শিক্ষা নিশ্চিত করণ।',
+    en: 'Ensuring religious and modern education for neglected and helpless orphans to raise them as ideal and good citizens.',
+    ar: 'ضمان التعليم الديني والحديث للأيتام المهملين والمحتاجين لتنشئتهم كمواطنين مثاليين وصالحين.'
+  },
+  mission2: {
+    bn: 'হতদরিদ্র এতিম শিশুদের কারিগরি প্রশিক্ষণের মাধ্যমে তাদের উজ্জল ভবিষ্যৎ বিনির্মাণ।',
+    en: 'Building a bright future for destitute orphan children through technical training.',
+    ar: 'بناء مستقبل مشرق للأطفال الأيتام المعدمين من خلال التدريب التقني.'
+  },
+  mission3: {
+    bn: 'সমাজের সর্ব স্তরের জনগণের কল্যাণে মসজিদ, মাদরাসা, স্কুল ও আদর্শ মক্তব প্রতিষ্ঠা করণ।',
+    en: 'Establishing mosques, madrasas, schools, and ideal maktabs for the welfare of people at all levels of society.',
+    ar: 'تأسيس المساجد والمدارس الدينية والمدارس والمكاتب النموذجية لخدمة كافة شرائح المجتمع.'
+  },
+  mission4: {
+    bn: 'দুর্যোগ কবলিত এলাকায় ত্রাণ বিতরণসহ কুরবানীর গুশত বিতরণ ও ইফতার প্রোগ্রাম বাস্তবায়ন।',
+    en: 'Distributing relief in disaster-affected areas, as well as distributing Qurbani meat and implementing Iftar programs.',
+    ar: 'توزيع الإغاثة في المناطق المنكوبة بالكوارث، وتوزيع لحوم الأضاحي وتنفيذ برامج الإفطار.'
+  },
+  mission5: {
+    bn: 'সমাজসেবা মূলক নানাবিধ কার্যক্রমে অংশ গ্রহণ।',
+    en: 'Participating in various social welfare and community service activities.',
+    ar: 'المشاركة في مختلف الأنشطة الخدمية والاجتماعية.'
+  },
   faqQuestion: { bn: 'প্রশ্ন:', en: 'Question:', ar: 'سؤال:' },
   faqAnswer: { bn: 'উত্তর:', en: 'Answer:', ar: 'إجابة:' },
   faqQuestionText: { bn: 'কিভাবে যুক্ত হব?', en: 'How can I join?', ar: 'كيف يمكنني الانضمام؟' },
   faqAnswerText: { bn: 'নিয়মিত দাতা/সদস্য/স্বেচ্ছাসেবক/ক্যারিয়ার অপশন থেকে শুরু করতে পারেন।', en: 'You can start from the regular donor/member/volunteer/career options.', ar: 'يمكنك البدء من خيارات المتبرع العادي/العضو/المتطوع/الوظيفة.' },
   
+  // Association Activities
+  associationActivities: { bn: 'কার্যক্রম সমূহ', en: 'Association Activities', ar: 'أنشطة الجمعية' },
+  activity1: { bn: 'এতিম শিশুদের দায়িত্ব গ্রহণ।', en: 'Sponsoring orphan children.', ar: 'كفالة ورعاية الأطفال الأيتام.' },
+  activity2: { bn: 'অসহায় দরিদ্র ছাত্রদের দায়িত্ব গ্রহণ।', en: 'Supporting helpless and needy students.', ar: 'كفالة ورعاية الطلاب الفقراء المحتاجين.' },
+  activity3: { bn: 'বিধবা নারীর দায়িত্ব গ্রহণ।', en: 'Supporting vulnerable widows.', ar: 'رعاية ودعم النساء الأرامل.' },
+  activity4: { bn: 'দরিদ্র শিক্ষক, ইমাম ও মুয়াজ্জিনের দায়িত্ব গ্রহণ।', en: 'Supporting underprivileged teachers, imams, and muezzins.', ar: 'رعاية المعلمين والأئمة والمؤذنين المحتاجين.' },
+  activity5: { bn: 'বিশুদ্ধ পানির জন্য নলকূপ স্থাপন।', en: 'Installing tube wells for safe drinking water.', ar: 'حفر آبار المياه الصالحة للشرب.' },
+  activity6: { bn: 'অজুখানা স্থাপন।', en: 'Setting up ablution (wudu) facilities.', ar: 'إنشاء وتجهيز أماكن الوضوء.' },
+  activity7: { bn: 'মসজিদ নির্মাণ।', en: 'Building and constructing mosques.', ar: 'بناء وتشييد المساجد.' },
+  activity8: { bn: 'এতিমখানা ও মাদরাসা নির্মাণ।', en: 'Constructing orphanages and madrasas.', ar: 'بناء دور الأيتام والمدارس الدينية.' },
+  activity9: { bn: 'দায়গ্রস্থ কন্যার বিবাহ প্রদান।', en: 'Assisting marriage expenses for daughters in destitute families.', ar: 'المساعدة في زواج فتيات العائلات المتعففة والغارمين.' },
+  activity10: { bn: 'ইফতার বিতরণ।', en: 'Distributing Iftar meals during Ramadan.', ar: 'توزيع وجبات إفطار الصائمين.' },
+  activity11: { bn: 'কুরবানীর গুশত বিতরণ।', en: 'Distributing Qurbani meat to underprivileged people.', ar: 'توزيع لحوم الأضاحي على المحتاجين.' },
+  activity12: { bn: 'দুর্যোগ কবলিত এলাকায় ত্রাণ বিতরণ।', en: 'Distributing emergency relief in disaster-affected areas.', ar: 'تقديم المساعدات الإغاثية العاجلة في المناطق المنكوبة.' },
+
   // Finance Policy
   financePolicyTitle: { bn: 'আয়-ব্যয়ের নীতিমালা', en: 'Income-Expense Policy', ar: 'سياسة الدخل والمصروفات' },
-  incomeSources: { bn: 'আয়ের উৎস', en: 'Income Sources', ar: 'مصادر الدخل' },
-  expenseAreas: { bn: 'ব্যয়মুখুল বর্ণ', en: 'Expense Areas', ar: 'مجالات المصروفات' },
+  incomeSources: { bn: 'আয়ের উৎস', en: 'Sources of Income', ar: 'مصادر الدخل' },
+  expenseAreas: { bn: 'ব্যয়ের খাত', en: 'Sectors of Expenditure', ar: 'مجالات وبنود المصروفات' },
   managementPolicy: { bn: 'ব্যবস্থাপনা নীতি', en: 'Management Policy', ar: 'سياسة الإدارة' },
-  income1: { bn: 'বিভিন্ন ব্যক্তি ও প্রতিষ্ঠান থেকে প্রাপ্ত স্বেচ্ছা অনুদান ও অর্থসহায়তা।', en: 'Voluntary donations and financial support received from various individuals and organizations.', ar: 'التبرعات الطوعية والدعم المالي المستلم من أفراد ومنظمات مختلفة.' },
-  income2: { bn: 'সদস্য, সমর্থক ও শুভাকাঙ্ক্ষীদের এককালীন ও নিয়মিত অনুদান।', en: 'One-time and regular donations from members, supporters and well-wishers.', ar: 'التبرعات لمرة واحدة والمنتظمة من الأعضاء والداعمين والمحسنين.' },
-  income3: { bn: 'ফাউন্ডেশনের যে কোনো প্রকল্পের জন্য সংরক্ষিত অর্থ।', en: 'Funds reserved for any project of the foundation.', ar: 'الأموال المحفوظة لأي مشروع من مؤسسة.' },
-  income4: { bn: 'সৎ মুসলিমদের প্রেরণা যাকাত।', en: 'Zakat from sincere Muslims.', ar: 'الزكاة من المسلمين المخلصين.' },
-  income5: { bn: 'ইফতার ও কুরবানিসহ বিশেষ প্রকল্প খাতে উৎসর্গকৃত অর্থ।', en: 'Funds dedicated to special project accounts including Iftar and Qurbani.', ar: 'الأموال المخصصة لحسابات المشاريع الخاصة بما في ذلك الإفطار والأضحية.' },
-  income6: { bn: 'ফাউন্ডেশনের বিভিন্ন আয়োজনে প্রাপ্ত অর্থ।', en: 'Funds received from various foundation events.', ar: 'الأموال المستلمة من فعاليات المؤسسة المختلفة.' },
-  expense1: { bn: 'শিক্ষা, দাওয়াহ, সেবা—আলোর পথে মানবকল্যাণমূলক খাতে ব্যয়।', en: 'Expenditure in educational, da\'wah, service—human welfare sectors on the path of light.', ar: 'المصروفات في القطاعات التعليمية والدعوية والخدمية - الرفاهية الإنسانية على طريق النور.' },
-  expense2: { bn: 'প্রকল্প অনুযায়ী নির্ধারিত খাতে ব্যয়।', en: 'Expenditure in accounts determined according to projects.', ar: 'المصروفات في الحسابات المحددة وفقاً للمشاريع.' },
-  expense3: { bn: 'গবেষণা, প্রকাশনা, ট্রেনিং, সচেতনতা কর্মসূচিতে ব্যয়।', en: 'Expenditure on research, publication, training, awareness programs.', ar: 'المصروفات على البحث والنشر والتدريب وبرامج التوعية.' },
-  expense4: { bn: 'ফাউন্ডেশনের তত্ত্বাবধানে বিপর্যস্ত মানুষের সহায়তা।', en: 'Assistance to distressed people under the supervision of the foundation.', ar: 'المساعدة للأشخاص المنكوبين تحت إشراف المؤسسة.' },
-  management1: { bn: 'হিসাবরক্ষণ ও অডিট নীতিমালা অনুযায়ী স্বচ্ছ ব্যবস্থাপনা।', en: 'Transparent management according to accounting and audit policies.', ar: 'إدارة شفافة وفقاً لسياسات المحاسبة والتدقيق.' },
-  management2: { bn: 'বোর্ডের সিদ্ধান্ত ব্যতীত কোনো খাতে ব্যয় নয়।', en: 'No expenditure in any account without board decision.', ar: 'لا توجد مصروفات في أي حساب دون قرار المجلس.' },
-  management3: { bn: 'প্রকল্পভিত্তিক তহবিলের অর্থ নির্দিষ্ট খাতে সংরক্ষণ ও ব্যয়।', en: 'Preservation and expenditure of project-based funds in designated accounts.', ar: 'الحفظ والمصروفات للأموال القائمة على المشاريع في حسابات محددة.' },
-  management4: { bn: 'দাতাদের কাছে প্রয়োজনানুযায়ী রিপোর্টিং ও আপডেট প্রদান।', en: 'Providing reporting and updates to donors as needed.', ar: 'تقديم التقارير والتحديثات للمتبرعين حسب الحاجة.' },
+  income1: {
+    bn: 'সদস্য, সমর্থক ও শুভাকাঙ্ক্ষীদের এককালীন ও নিয়মিত অনুদান।',
+    en: 'One-time and regular donations from members, supporters, and well-wishers.',
+    ar: 'التبرعات لمرة واحدة والدورية من الأعضاء والداعمين والمحبين.'
+  },
+  income2: {
+    bn: 'বিভিন্ন ব্যক্তি ও প্রতিষ্ঠান থেকে প্রাপ্ত স্বেচ্ছা অনুদান ও অর্থসহায়তা।',
+    en: 'Voluntary donations and financial support received from various individuals and institutions.',
+    ar: 'التبرعات الطوعية والدعم المالي المستلم من مختلف الأفراد والمؤسسات.'
+  },
+  income3: {
+    bn: 'এসোসিয়েশনের যে কোনো প্রকল্পের জন্য সংরক্ষিত অর্থ।',
+    en: 'Funds reserved for any project of the Association.',
+    ar: 'الأموال المخصصة لأي مشروع من مشاريع الجمعية.'
+  },
+  income4: {
+    bn: 'যাকাত, ফিতরা, কাফফারা থেকে প্রাপ্ত অর্থ।',
+    en: 'Funds received from Zakat, Fitrah, and Kaffarah.',
+    ar: 'الأموال المستلمة من الزكاة والفطرة والكفارة.'
+  },
+  income5: {
+    bn: 'ইফতার ও কুরবানিসহ বিভিন্ন খাতে উৎসর্গকৃত অর্থ।',
+    en: 'Funds dedicated to various sectors including Iftar and Qurbani.',
+    ar: 'الأموال المخصصة لمختلف المجالات بما في ذلك الإفطار والأضاحي.'
+  },
+  income6: {
+    bn: 'এসোসিয়েশনের বিভিন্ন আয়োজনে প্রাপ্ত অর্থ।',
+    en: 'Funds received from various events organized by the Association.',
+    ar: 'الأموال المحصلة من مختلف فعاليات وبرامج الجمعية.'
+  },
+  income7: {
+    bn: 'এতিম শিশুদের দায়িত্ব গ্রহণকারীদের থেকে প্রাপ্ত অর্থ।',
+    en: 'Funds received from guardians and sponsors of orphan children.',
+    ar: 'الأموال المستلمة من كافلي ورعاة الأطفال الأيتام.'
+  },
+  income8: {
+    bn: 'বাংলাদেশ সরকার কর্তৃক প্রাপ্ত অনুদান।',
+    en: 'Grants received from the Government of Bangladesh.',
+    ar: 'المنح والمساعدات المقدمة من حكومة بنغلاديش.'
+  },
+
+  expense1: {
+    bn: 'অসহায় এতিমদের, শিক্ষা ও ভরণ পোষণ।',
+    en: 'Education, food, and maintenance of helpless orphans.',
+    ar: 'التعليم والإعاشة والنفقة للأيتام المحتاجين.'
+  },
+  expense2: {
+    bn: 'ইফতার ও কুরবানী প্রোগ্রাম বাস্তবায়ন।',
+    en: 'Implementation of Iftar and Qurbani programs.',
+    ar: 'تنفيذ برامج ومشاريع الإفطار والأضاحي.'
+  },
+  expense3: {
+    bn: 'বিশুদ্ধ পানির জন্য নলকূপ স্থাপন।',
+    en: 'Installation of tube wells for pure drinking water.',
+    ar: 'حفر وتركيب الآبار لتوفير مياه الشرب النقية.'
+  },
+  expense4: {
+    bn: 'অজুখানা, মসজিদ, শিক্ষাপ্রতিষ্ঠান, নূরানী মক্তব নির্মাণ ও পরিচালনা।',
+    en: 'Construction and operation of ablution places, mosques, educational institutions, and Noorani maktabs.',
+    ar: 'بناء وإدارة أماكن الوضوء والمساجد والمؤسسات التعليمية والمكاتب القرآنية.'
+  },
+  expense5: {
+    bn: 'প্রকল্প অনুযায়ী নির্ধারিত খাতে ব্যয়।',
+    en: 'Expenditure in designated sectors according to project guidelines.',
+    ar: 'المصروفات في المجالات المحددة وفقاً لخطة المشاريع.'
+  },
+  expense6: {
+    bn: 'গবেষণা, প্রকাশনা, ট্রেনিং, সচেতনতা মূলক কর্মসূচি বাস্তবায়ন।',
+    en: 'Conducting research, publication, training, and awareness programs.',
+    ar: 'تنفيذ برامج البحوث والنشر والتدريب والتوعية المجتمعية.'
+  },
+  expense7: {
+    bn: 'এসোসিয়েশনের তত্ত্বাবধানে বিপর্যস্ত মানুষের সহায়তা প্রদান।',
+    en: 'Providing assistance to distressed people under the supervision of the Association.',
+    ar: 'تقديم المساعدات الإغاثية للمتضررين تحت إشراف الجمعية.'
+  },
+  expense8: {
+    bn: 'কর্মকর্তা ও কর্মচারীর বেতন ও ভাতা প্রদান।',
+    en: 'Payment of salaries and allowances to officers and staff members.',
+    ar: 'صرف رواتب ومكافآت الموظفين والعاملين.'
+  },
+  expense9: {
+    bn: 'এসোসিয়েশন কর্তৃক পরিচালিত প্রতিষ্ঠান সমূহের যাবতীয় খরচ প্রদান।',
+    en: 'Bearing all operational expenses of institutions run by the Association.',
+    ar: 'تغطية كافة النفقات التشغيلية للمؤسسات التي تديرها الجمعية.'
+  },
+
+  management1: {
+    bn: 'হিসাবরক্ষণ ও অডিট নীতিমালা অনুযায়ী স্বচ্ছ ব্যবস্থাপনা।',
+    en: 'Transparent management in accordance with accounting and audit policies.',
+    ar: 'إدارة شفافة ونزيهة وفقاً لسياسات المحاسبة والتدقيق المالي.'
+  },
+  management2: {
+    bn: 'বোর্ডের সিদ্ধান্ত ব্যতীত কোনো খাতে ব্যয় নয়।',
+    en: 'No expenditure in any sector without board decision.',
+    ar: 'عدم الصرف في أي مجال دون قرار وموافقة مجلس الإدارة.'
+  },
+  management3: {
+    bn: 'প্রকল্পভিত্তিক তহবিলের অর্থ নির্দিষ্ট খাতে সংরক্ষণ ও ব্যয়।',
+    en: 'Preservation and expenditure of project-based funds strictly in their designated sectors.',
+    ar: 'حفظ وصرف أموال الصناديق المخصصة للمشاريع في مجالاتها المحددة فقط.'
+  },
+  management4: {
+    bn: 'দাতাদের কাছে প্রয়োজনানুযায়ী রিপোর্টিং ও আপডেট প্রদান।',
+    en: 'Providing regular reporting and updates to donors as needed.',
+    ar: 'تقديم التقارير والتحديثات الدورية للمتبرعين والداعمين عند الحاجة.'
+  },
   
-  // Mission Triplet
-  missionTitle: { bn: 'উন্নতির স্বার্থে, সুন্নাহর সাথে', en: 'For Progress, With Sunnah', ar: 'من أجل التقدم، مع السنة' },
+  // Mission Triplet - Shelter of Humanity
+  missionTitle: { bn: 'মানবতার আশ্রয় দারুল কুরআন', en: 'Darul Quran: Shelter of Humanity', ar: 'دار القرآن: مأوى الإنسانية' },
   education: { bn: 'শিক্ষা', en: 'Education', ar: 'التعليم' },
-  educationDesc: { bn: 'দ্বীনি ও সাধারণ শিক্ষার সমন্বিত সিলেবাসের মাদরাসা প্রতিষ্ঠা; স্কুল, কলেজ ও বিশ্ববিদ্যালয়সহ বিভিন্ন সাধারণ ও কারিগরি বিদ্যালয় প্রতিষ্ঠা; এ ছাড়াও আধুনিক শিক্ষার উদ্যোগ গ্রহণ', en: 'Establishing madrasas with integrated curriculum of religious and general education; establishing various general and technical schools including schools, colleges and universities; also taking initiatives for modern education', ar: 'إنشاء مدارس بمنهج متكامل للتعليم الديني والعام؛ إنشاء مدارس عامة وتقنية مختلفة بما في ذلك المدارس والكليات والجامعات؛ وأيضاً اتخاذ مبادرات للتعليم الحديث' },
+  educationDesc: {
+    bn: 'গুণগত শিক্ষার মাধ্যমে এতিম ও সুবিধাবঞ্চিত শিশুদের সম্ভাবনাময় আলোকিত ভবিষ্যৎ গড়ে তোলা। নৈতিকতা ও মানবিক মূল্যবোধের ভিত্তিতে তাদেরকে দীক্ষিত করা।',
+    en: 'Building a promising and enlightened future for orphan and underprivileged children through quality education, and nurturing them on the foundation of ethics and human values.',
+    ar: 'بناء مستقبل واعد ومستنير للأطفال الأيتام والمحرومين من خلال التعليم النوعي، وتربيتهم على أساس الأخلاق والقيم الإنسانية السامية.'
+  },
   service: { bn: 'সেবা', en: 'Service', ar: 'الخدمة' },
-  serviceDesc: { bn: 'দরিদ্রদের স্বাবলম্বীকরণ, বন্যাদের ত্রাণ ও পুনর্বাসন, নলকূপ ও পানি শোধনাগার স্থাপন, বৃক্ষরোপণ, শীতবস্ত্র বিতরণ, ইফতার বিতরণ, সবার জন্য কুরবানিসহ বিভিন্ন সেবামূলক কার্যক্রম', en: 'Self-reliance of the poor, relief and rehabilitation of flood victims, installation of tube wells and water treatment plants, tree planting, winter clothes distribution, iftar distribution, qurbani for all including various service activities', ar: 'اكتفاء الفقراء ذاتياً، إغاثة وإعادة تأهيل ضحايا الفيضانات، تركيب الآبار ومحطات معالجة المياه، زراعة الأشجار، توزيع الملابس الشتوية، توزيع الإفطار، الأضحية للجميع بما في ذلك أنشطة خدمية متنوعة' },
+  serviceDesc: {
+    bn: 'কারিগরি প্রশিক্ষণের মাধ্যমে দরিদ্র ও বেকার জনগোষ্ঠীকে স্বাবলম্বীকরণ। বন্যার্ত ও দুর্যোগ কবলিতদের মাঝে ত্রাণ বিতরণ। গৃহহীনদের জন্য গৃহ নির্মাণ। বেকার ও অসহায়দের বৃত্তিমূলক কারিগরি প্রশিক্ষণের মাধ্যমে পুনর্বাসন। বিশুদ্ধ পানির জন্য দরিদ্র এলাকায় নলকূপ স্থাপন। শীতবস্ত্র বিতরণ, ইফতার, কুরবানিসহ বিভিন্ন সেবামূলক কার্যক্রম পরিচালনাসহ অজুখানা, মসজিদ, এতিমখানা ও স্কুল ইত্যাদি প্রতিষ্ঠান নির্মাণ।',
+    en: 'Empowering poor and unemployed communities through vocational training. Distributing relief among flood and disaster victims. Constructing housing for the homeless. Rehabilitating the unemployed and helpless through technical training. Installing tube wells in impoverished areas for pure water. Conducting various welfare activities such as winter clothes, iftar, and qurbani distribution, alongside constructing ablution places, mosques, orphanages, and schools.',
+    ar: 'تمكين الفئات الفقيرة والعاطلة عن العمل من خلال التدريب المهني والتقني. توزيع الإغاثة على متضرري الفيضانات والكوارث. بناء المنازل للمشردين. إعادة تأهيل العاطلين والمحتاجين عبر التدريب الحرفي. حفر وتركيب الآبار في المناطق الفقيرة لتوفير المياه النقية. إدارة مختلف الأنشطة الخيرية بما فيها كسوة الشتاء والإفطار وتوزيع لحوم الأضاحي، وإنشاء أماكن الوضوء والمساجد ودور الأيتام والمدارس.'
+  },
   dawah: { bn: 'দাওয়াহ', en: 'Dawah', ar: 'الدعوة' },
-  dawahDesc: { bn: 'বই-পুস্তক রচনা ও প্রকাশনা, মসজিদ ও অডিওভিজ্যুয়ালভিত্তিক দ্বীনি হালাকাহ, দাওয়াহ বিষয়ক প্রশিক্ষণ ও কর্মশালাসহ অনলাইন-অফলাইনভিত্তিক বহুমুখী কার্যক্রম', en: 'Writing and publishing books, mosque and audiovisual-based religious circles, training and workshops on da\'wah including various online and offline activities', ar: 'كتابة ونشر الكتب، حلقات دينية قائمة على المساجد والصوتيات والمرئيات، التدريب وورش العمل حول الدعوة بما في ذلك أنشطة متنوعة عبر الإنترنت وخارجها' },
+  dawahDesc: {
+    bn: 'প্রয়োজনীয় বই-পুস্তক রচনা ও প্রকাশনাসহ অডিওভিজুয়ালভিত্তিক অনলাইন-অফলাইনে দ্বীনি হালাকাহ ও দাওয়াতী কার্যক্রম বাস্তবায়ন।',
+    en: 'Writing and publishing essential books, and implementing online and offline Islamic study circles (halaqah) and da\'wah activities through audiovisual media.',
+    ar: 'تأليف ونشر الكتب الدينية النافعة، وإقامة الحلقات والأنشطة الدعوية عبر الإنترنت والواقع بالوسائل السمعية والبصرية.'
+  },
   
   // Join Us section
   joinUsTitle: { bn: 'আমাদের সাথে যুক্ত হোন', en: 'Join Us', ar: 'انضم إلينا' },
@@ -182,9 +397,9 @@ const DICT: Dictionary = {
   regularDonorVideoTitle: { bn: 'নিয়মিত দাতা হয়ে যান', en: 'Become a Regular Donor', ar: 'كن متبرعاً منتظماً' },
   regularDonorHadith: { bn: 'আল্লাহর কাছে সর্বাধিক প্রিয় আমল হলো, যা সদাসর্বদা নিয়মিত করা হয়, যদিও তা অল্প হয়। (সহিহ বুখারি, হাদিস ৬৪৬৪)', en: 'The most beloved deed to Allah is that which is done regularly, even if it is little. (Sahih al-Bukhari, Hadith 6464)', ar: 'أحب الأعمال إلى الله ما داوم عليه صاحبه وإن قل. (صحيح البخاري، حديث 6464)' },
   regularDonorDesc1: { bn: 'নিয়মিত অনুদান ফাউন্ডেশনকে টিকিয়ে রাখতে সবচেয়ে বেশি সাহায্য করে। নিয়মিত দানের অর্থেই মূলত সকল কল্যাণমুখী কার্যক্রম পরিচালিত হয়। নিয়মিত দানের জন্য কোনো অংক নির্দিষ্ট নেই, যে কোনো পরিমাণ দান করা যায়। আর যে কোনো ভালো কাজ অনিয়মিতভাবে বেশি করার চেয়ে নিয়মিতভাবে অল্প করা উত্তম।', en: 'Regular donations help the most in keeping the foundation running. All welfare activities are primarily conducted with regular donation funds. There is no specific amount required for regular donations; any amount can be donated. And it is better to do a small good deed regularly than to do a large one irregularly.', ar: 'التبرعات المنتظمة تساعد أكثر في الحفاظ على استمرارية المؤسسة. جميع أنشطة الرفاهية تُجرى بشكل أساسي بأموال التبرعات المنتظمة. لا يوجد مبلغ محدد مطلوب للتبرعات المنتظمة؛ يمكن التبرع بأي مبلغ. والأفضل أداء عمل خير صغير بانتظام من أداء عمل كبير بشكل غير منتظم.' },
-  regularDonorDesc2: { bn: 'অনেকে নিয়মিত দান করতে চান, কিন্তু মনে থাকে না বলে দান করা হয়ে ওঠে না। এখন থেকে বিকাশ-নগদ এবং ভিসা-মাস্টারকার্ড ব্যবহারকারীরা দারুল কুরআন ফাউন্ডেশনের ওয়েবসাইট থেকে স্বয়ংক্রিয় পদ্ধতি চালু করে নিয়মিত দান করতে পারবেন। দৈনিক কিংবা মাসিক অপশন সিলেক্ট করে টাকার পরিমাণ সেট করে দিন। আপনি ভুলে গেলেও আপনার নির্ধারিত সময়ে নির্ধারিত পরিমাণ টাকা ফাউন্ডেশনের অ্যাকাউন্টে জমা হবে। চাইলে এই পদ্ধতিটি যেকোনো সময় বন্ধও করতে পারবেন।', en: 'Many people want to donate regularly, but forget, so they don\'t end up donating. From now on, bKash-Nagad and Visa-Mastercard users can activate the automatic system from AS-Sunnah Foundation\'s website to donate regularly. Select daily or monthly option and set the amount. Even if you forget, your predetermined amount will be deposited into the foundation\'s account at the scheduled time. You can also turn off this system anytime if you wish.', ar: 'كثير من الناس يريدون التبرع بانتظام، لكنهم ينسون، لذلك لا ينتهي بهم الأمر بالتبرع. من الآن فصاعداً، يمكن لمستخدمي bKash-Nagad و Visa-Mastercard تفعيل النظام التلقائي من موقع مؤسسة السنة للتبرع بانتظام. حدد خيار يومي أو شهري وقم بتعيين المبلغ. حتى إذا نسيت، سيتم إيداع مبلغك المحدد مسبقاً في حساب المؤسسة في الوقت المحدد. يمكنك أيضاً إيقاف هذا النظام في أي وقت إذا رغبت.' },
+  regularDonorDesc2: { bn: 'অনেকে নিয়মিত দান করতে চান, কিন্তু মনে থাকে না বলে দান করা হয়ে ওঠে না। এখন থেকে বিকাশ-নগদ এবং ভিসা-মাস্টারকার্ড ব্যবহারকারীরা দারুল কুরআন ফাউন্ডেশনের ওয়েবসাইট থেকে স্বয়ংক্রিয় পদ্ধতি চালু করে নিয়মিত দান করতে পারবেন। দৈনিক কিংবা মাসিক অপশন সিলেক্ট করে টাকার পরিমাণ সেট করে দিন। আপনি ভুলে গেলেও আপনার নির্ধারিত সময়ে নির্ধারিত পরিমাণ টাকা ফাউন্ডেশনের অ্যাকাউন্টে জমা হবে। চাইলে এই পদ্ধতিটি যেকোনো সময় বন্ধও করতে পারবেন।', en: 'Many people want to donate regularly, but forget, so they don\'t end up donating. From now on, bKash-Nagad and Visa-Mastercard users can activate the automatic system from Darul Quran Welfare Association\'s website to donate regularly. Select daily or monthly option and set the amount. Even if you forget, your predetermined amount will be deposited into the foundation\'s account at the scheduled time. You can also turn off this system anytime if you wish.', ar: 'كثير من الناس يريدون التبرع بانتظام، لكنهم ينسون، لذلك لا ينتهي بهم الأمر بالتبرع. من الآن فصاعداً، يمكن لمستخدمي bKash-Nagad و Visa-Mastercard تفعيل النظام التلقائي من موقع جمعية دار القرآن الخيرية للتبرع بانتظام. حدد خيار يومي أو شهري وقم بتعيين المبلغ. حتى إذا نسيت، سيتم إيداع مبلغك المحدد مسبقاً في حساب المؤسسة في الوقت المحدد. يمكنك أيضاً إيقاف هذا النظام في أي وقت إذا رغبت.' },
   regularDonorExpenseAreas: { bn: 'ব্যয়ের খাত', en: 'Expense Areas', ar: 'مجالات المصروفات' },
-  regularDonorExpense1: { bn: 'দারুল কুরআন ফাউন্ডেশনের সকল সেবামূলক কার্যক্রম', en: 'All service activities of AS-Sunnah Foundation', ar: 'جميع الأنشطة الخدمية لمؤسسة السنة' },
+  regularDonorExpense1: { bn: 'দারুল কুরআন ফাউন্ডেশনের সকল সেবামূলক কার্যক্রম', en: 'All service activities of Darul Quran Welfare Association', ar: 'جميع الأنشطة الخدمية لجمعية دار القرآن الخيرية' },
   regularDonorExpense2: { bn: 'সকল নতুন কার্যক্রমের ব্যয় নির্বাহ', en: 'Expenditure for all new activities', ar: 'المصروفات لجميع الأنشطة الجديدة' },
   regularDonorExpense3: { bn: 'দাওয়াহ ও গবেষণা কার্যক্রম পরিচালনা', en: 'Management of da\'wah and research activities', ar: 'إدارة أنشطة الدعوة والبحث' },
   regularDonorExpense4: { bn: 'ফাউন্ডেশনের প্রশাসনিক ব্যয়', en: 'Administrative expenses of the foundation', ar: 'المصروفات الإدارية للمؤسسة' },
@@ -194,38 +409,38 @@ const DICT: Dictionary = {
   
   // Lifetime Member Tab
   lifetimeMemberRulesTitle: { bn: 'আজীবন ও দাতা সদস্য হওয়ার নিয়ম', en: 'Rules for Becoming a Lifetime & Donor Member', ar: 'قواعد أن تصبح عضواً مدى الحياة ومتبرعاً' },
-  lifetimeMemberDesc1: { bn: 'দারুল কুরআন ফাউন্ডেশনের মসজিদ কমপ্লেক্স-এর ৮ ও ৭ দাতা মোডেলে \'আজীবন সদস্য\' ও \'দাতা সদস্য\' সংযোজন করা হয়েছে।', en: 'Lifetime Member\' and \'Donor Member\' have been added to the 8 and 7 donor modes of AS-Sunnah Foundation\'s Mosque Complex.', ar: 'تمت إضافة \'عضو مدى الحياة\' و\'عضو متبرع\' إلى وضعي المتبرعين 8 و 7 من مجمع مسجد مؤسسة السنة.' },
+  lifetimeMemberDesc1: { bn: 'দারুল কুরআন ফাউন্ডেশনের মসজিদ কমপ্লেক্স-এর ৮ ও ৭ দাতা মোডেলে \'আজীবন সদস্য\' ও \'দাতা সদস্য\' সংযোজন করা হয়েছে।', en: 'Lifetime Member\' and \'Donor Member\' have been added to the 8 and 7 donor modes of Darul Quran Welfare Association\'s Mosque Complex.', ar: 'تمت إضافة \'عضو مدى الحياة\' و\'عضو متبرع\' إلى وضعي المتبرعين 8 و 7 من مجمع مسجد جمعية دار القرآن الخيرية.' },
   lifetimeMemberVideoTitle: { bn: 'সদস্য হওয়ার নিয়ম', en: 'Rules for Membership', ar: 'قواعد العضوية' },
   lifetimeMemberDesc2: { bn: 'আজীবন ও দাতা সদস্যরা ফাউন্ডেশনের দাওয়াহমুখী কল্যাণমূলক যে কোনো প্রকল্পে সম্পৃক্ত হতে পারবেন।', en: 'Lifetime and Donor Members can be involved in any of the foundation\'s da\'wah-oriented welfare projects.', ar: 'يمكن لأعضاء مدى الحياة والمتبرعين المشاركة في أي من مشاريع الرفاهية الموجهة للدعوة في المؤسسة.' },
-  lifetimeMemberDesc3: { bn: 'কিস্তিতে পরিশোধের সুবিধাসহ সহজ শর্তে আজীবন/দাতা সদস্য হওয়ার সুযোগ রয়েছে। দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স প্রকল্পের কাজ চলমান। এ প্রকল্পের প্রসারে আপনার এককালীন বা কিস্তিতে সহায়তা অব্যাহত থাকলে, আমরা দাওয়াহ, শিক্ষা, সেবাসহ আরও নানা কল্যাণমূলক কাজ করতে সক্ষম হব ইনশাআল্লাহ।', en: 'There is an opportunity to become a Lifetime/Donor Member on easy terms with installment payment facilities. AS-Sunnah Foundation Mosque Complex project work is ongoing. If your one-time or installment support continues for the expansion of this project, we will be able to do various welfare activities including da\'wah, education, and service, Insha\'Allah.', ar: 'هناك فرصة لتصبح عضواً مدى الحياة/متبرعاً بشروط سهلة مع مرافق دفع بالتقسيط. أعمال مشروع مجمع مسجد مؤسسة السنة مستمرة. إذا استمر دعمك لمرة واحدة أو بالتقسيط لتوسعة هذا المشروع، سنكون قادرين على القيام بأنشطة رفاهية متنوعة بما في ذلك الدعوة والتعليم والخدمة، إن شاء الله.' },
-  lifetimeMemberMosqueTitle: { bn: 'দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স ও ইসলামিক সেন্টার', en: 'AS-Sunnah Foundation Mosque Complex & Islamic Center', ar: 'مجمع مسجد مؤسسة السنة والمركز الإسلامي' },
-  lifetimeMemberMosqueDesc1: { bn: 'রাসূলুল্লাহ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)-এর মসজিদ সালাত আদায়ের পাশাপাশি বহুবিধ কল্যাণের কেন্দ্র ছিল। ঢাকা মসজিদের শহর হলেও বেশিরভাগ মসজিদে নামাযের জামায়াত এবং বড়জোর মকতবের মধ্যেই সীমাবদ্ধ। দারুল কুরআন ফাউন্ডেশন ঢাকায় একটি আদর্শ মসজিদ গড়ে তুলতে চায়, যা সালাত আদায় ছাড়াও বিভিন্ন কল্যাণমূলক কাজে মুখর থাকবে। এতে বিভিন্ন শ্রেণী-পেশা ও বয়সের মানুষের দীনি শিক্ষার নিয়মিত আয়োজন, প্রতি সপ্তাহের খুতবার সারসংক্ষেপ লিখিত আকারে মুসুল্লীদের মাঝে বিতরণ, প্রাজ্ঞ উলামায়ে কিরামের সাক্ষাৎ ও সান্নিধ্যলাভের সুযোগ, নারী ও শিশুদের জন্য বিশেষ কর্নার, দুস্থ রোগীদের বিনামূল্যে প্রাথমিক চিকিৎসা, পারিবারিক ও ব্যক্তিগত কলহ নিরসনকল্পে আলেমদের মাধ্যমে কাউন্সেলিংয়ের ব্যবস্থা ও গ্রাম থেকে বিভিন্ন সাময়িক প্রয়োজনে ঢাকায় আগত ব্যক্তিদের জন্য মুসাফিরখানাসহ বিভিন্ন কার্যক্রম থাকবে ইন-শা-আল্লাহ।', en: 'The Prophet\'s (peace be upon him) mosque was a center of multiple benefits alongside offering prayers. Although Dhaka is a city of mosques, most mosques are limited to congregational prayers and at most a madrasa. AS-Sunnah Foundation wants to build an ideal mosque in Dhaka that will be active in various welfare activities besides offering prayers. This will include regular arrangements for religious education for people of various classes, professions and ages, distribution of written summaries of weekly sermons among worshippers, opportunities to meet and be close to learned scholars, special corners for women and children, free primary treatment for poor patients, counseling arrangements through scholars for resolving family and personal disputes, and various programs including a guesthouse for people coming to Dhaka from villages for various temporary needs, Insha\'Allah.', ar: 'كان مسجد النبي (صلى الله عليه وسلم) مركزاً لفوائد متعددة إلى جانب أداء الصلاة. رغم أن دكا مدينة المساجد، فإن معظم المساجد تقتصر على الصلاة الجماعية وأكثرها مدرسة. تريد مؤسسة السنة بناء مسجد مثالي في دكا سيكون نشطاً في أنشطة رفاهية متنوعة إلى جانب أداء الصلاة. سيضمن هذا ترتيبات منتظمة للتعليم الديني لأشخاص من فئات ومهن وأعمار مختلفة، وتوزيع ملخصات مكتوبة لخطب أسبوعية بين المصلين، وفرص للقاء والتقرب من العلماء المتعلمين، وزوايا خاصة للنساء والأطفال، وعلاج مجاني أولي للمرضى الفقراء، وترتيبات استشارية من خلال العلماء لحل النزاعات العائلية والشخصية، وبرامج متنوعة تشمل نزلاً للأشخاص القادمين إلى دكا من القرى لاحتياجات مؤقتة متنوعة، إن شاء الله.' },
-  lifetimeMemberMosqueDesc2: { bn: 'এছাড়াও মসজিদের পাশে দারুল কুরআন ফাউন্ডেশনের দেশব্যাপী পরিচালিত যাবতীয় কল্যাণমূলক কাজের প্রধান কার্যালয় থাকবে ইন-শা-আল্লাহ। যেখান থেকে ফাউন্ডেশনের দেশব্যআপী পরিচালিত মসজিদ, মাদরাসা ও বিভিন্ন সেবা ও জনকল্যাণমূলক কাজ পরিচালিত হবে।', en: 'Additionally, next to the mosque will be the main office of AS-Sunnah Foundation\'s nationwide welfare activities, Insha\'Allah. From there, the foundation\'s nationwide mosques, madrasas, and various service and public welfare activities will be managed.', ar: 'بالإضافة إلى ذلك، بجانب المسجد سيكون المكتب الرئيسي لأنشطة الرفاهية على مستوى البلاد لمؤسسة السنة، إن شاء الله. من هناك، سيتم إدارة مساجد ومدارس المؤسسة على مستوى البلاد، والأنشطة الخدمية والرفاهية العامة المتنوعة.' },
-  lifetimeMemberFeaturesTitle: { bn: 'যা থাকবে দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স ও ইসলামিক সেন্টারঃ', en: 'What will be in AS-Sunnah Foundation Mosque Complex & Islamic Center:', ar: 'ما سيكون في مجمع مسجد مؤسسة السنة والمركز الإسلامي:' },
+  lifetimeMemberDesc3: { bn: 'কিস্তিতে পরিশোধের সুবিধাসহ সহজ শর্তে আজীবন/দাতা সদস্য হওয়ার সুযোগ রয়েছে। দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স প্রকল্পের কাজ চলমান। এ প্রকল্পের প্রসারে আপনার এককালীন বা কিস্তিতে সহায়তা অব্যাহত থাকলে, আমরা দাওয়াহ, শিক্ষা, সেবাসহ আরও নানা কল্যাণমূলক কাজ করতে সক্ষম হব ইনশাআল্লাহ।', en: 'There is an opportunity to become a Lifetime/Donor Member on easy terms with installment payment facilities. Darul Quran Welfare Association Mosque Complex project work is ongoing. If your one-time or installment support continues for the expansion of this project, we will be able to do various welfare activities including da\'wah, education, and service, Insha\'Allah.', ar: 'هناك فرصة لتصبح عضواً مدى الحياة/متبرعاً بشروط سهلة مع مرافق دفع بالتقسيط. أعمال مشروع مجمع مسجد جمعية دار القرآن الخيرية مستمرة. إذا استمر دعمك لمرة واحدة أو بالتقسيط لتوسعة هذا المشروع، سنكون قادرين على القيام بأنشطة رفاهية متنوعة بما في ذلك الدعوة والتعليم والخدمة، إن شاء الله.' },
+  lifetimeMemberMosqueTitle: { bn: 'দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স ও ইসলামিক সেন্টার', en: 'Darul Quran Welfare Association Mosque Complex & Islamic Center', ar: 'مجمع مسجد جمعية دار القرآن الخيرية والمركز الإسلامي' },
+  lifetimeMemberMosqueDesc1: { bn: 'রাসূলুল্লাহ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)-এর মসজিদ সালাত আদায়ের পাশাপাশি বহুবিধ কল্যাণের কেন্দ্র ছিল। ঢাকা মসজিদের শহর হলেও বেশিরভাগ মসজিদে নামাযের জামায়াত এবং বড়জোর মকতবের মধ্যেই সীমাবদ্ধ। দারুল কুরআন ফাউন্ডেশন ঢাকায় একটি আদর্শ মসজিদ গড়ে তুলতে চায়, যা সালাত আদায় ছাড়াও বিভিন্ন কল্যাণমূলক কাজে মুখর থাকবে। এতে বিভিন্ন শ্রেণী-পেশা ও বয়সের মানুষের দীনি শিক্ষার নিয়মিত আয়োজন, প্রতি সপ্তাহের খুতবার সারসংক্ষেপ লিখিত আকারে মুসুল্লীদের মাঝে বিতরণ, প্রাজ্ঞ উলামায়ে কিরামের সাক্ষাৎ ও সান্নিধ্যলাভের সুযোগ, নারী ও শিশুদের জন্য বিশেষ কর্নার, দুস্থ রোগীদের বিনামূল্যে প্রাথমিক চিকিৎসা, পারিবারিক ও ব্যক্তিগত কলহ নিরসনকল্পে আলেমদের মাধ্যমে কাউন্সেলিংয়ের ব্যবস্থা ও গ্রাম থেকে বিভিন্ন সাময়িক প্রয়োজনে ঢাকায় আগত ব্যক্তিদের জন্য মুসাফিরখানাসহ বিভিন্ন কার্যক্রম থাকবে ইন-শা-আল্লাহ।', en: 'The Prophet\'s (peace be upon him) mosque was a center of multiple benefits alongside offering prayers. Darul Quran Welfare Association aims to build an ideal mosque complex that will be active in various welfare activities besides offering prayers. This will include regular arrangements for religious education for people of various classes, professions and ages, distribution of written summaries of weekly sermons among worshippers, opportunities to meet and be close to learned scholars, special corners for women and children, free primary treatment for poor patients, counseling arrangements through scholars for resolving family and personal disputes, and various programs including a guesthouse, Insha\'Allah.', ar: 'كان مسجد النبي (صلى الله عليه وسلم) مركزاً لفوائد متعددة إلى جانب أداء الصلاة. تسعى جمعية دار القرآن الخيرية إلى بناء مجمع مسجد مثالي يكون نشطاً في أنشطة رفاهية متنوعة إلى جانب أداء الصلاة. سيضمن هذا ترتيبات منتظمة للتعليم الديني لأشخاص من فئات ومهن وأعمار مختلفة، وتوزيع ملخصات مكتوبة لخطب أسبوعية بين المصلين، وفرص للقاء والتقرب من العلماء المتعلمين، وزوايا خاصة للنساء والأطفال، وعلاج مجاني أولي للمرضى الفقراء، وترتيبات استشارية من خلال العلماء لحل النزاعات العائلية والشخصية، إن شاء الله.' },
+  lifetimeMemberMosqueDesc2: { bn: 'এছাড়াও মসজিদের পাশে দারুল কুরআন ফাউন্ডেশনের দেশব্যাপী পরিচালিত যাবতীয় কল্যাণমূলক কাজের প্রধান কার্যালয় থাকবে ইন-শা-আল্লাহ। যেখান থেকে ফাউন্ডেশনের দেশব্যআপী পরিচালিত মসজিদ, মাদরাসা ও বিভিন্ন সেবা ও জনকল্যাণমূলক কাজ পরিচালিত হবে।', en: 'Additionally, next to the mosque will be the main office of Darul Quran Welfare Association\'s nationwide welfare activities, Insha\'Allah. From there, the association\'s nationwide mosques, madrasas, and various service and public welfare activities will be managed.', ar: 'بالإضافة إلى ذلك، بجانب المسجد سيكون المكتب الرئيسي لأنشطة الرفاهية على مستوى البلاد لجمعية دار القرآن الخيرية، إن شاء الله. من هناك، سيتم إدارة مساجد ومدارس الجمعية على مستوى البلاد، والأنشطة الخدمية والرفاهية العامة المتنوعة.' },
+  lifetimeMemberFeaturesTitle: { bn: 'যা থাকবে দারুল কুরআন ফাউন্ডেশন মসজিদ কমপ্লেক্স ও ইসলামিক সেন্টারঃ', en: 'What will be in Darul Quran Welfare Association Mosque Complex & Islamic Center:', ar: 'ما سيكون في مجمع مسجد جمعية دار القرآن الخيرية والمركز الإسلامي:' },
   lifetimeMemberFeature1: { bn: 'আধুনিক জামে মসজিদ', en: 'Modern Jame\' Mosque', ar: 'مسجد جامع حديث' },
   lifetimeMemberFeature2: { bn: 'কেন্দ্রিক নীতি নির্ধারণ ও শিক্ষা দাওয়াহের অ্যাকাডেমিক (নারী/পুরুষ) সেকশন', en: 'Centralized policy-making and academic (male/female) section for education and da\'wah', ar: 'وضع السياسات المركزية والقسم الأكاديمي (ذكور/إناث) للتعليم والدعوة' },
-  lifetimeMemberFeature3: { bn: 'দারুল কুরআন ফাউন্ডেশনের কল্যাণমূলক কার্যক্রম', en: 'AS-Sunnah Foundation\'s welfare activities', ar: 'أنشطة رفاهية مؤسسة السنة' },
+  lifetimeMemberFeature3: { bn: 'দারুল কুরআন ফাউন্ডেশনের কল্যাণমূলক কার্যক্রম', en: 'Darul Quran Welfare Association\'s welfare activities', ar: 'أنشطة رفاهية جمعية دار القرآن الخيرية' },
   lifetimeMemberMoreInfo: { bn: 'আরও দেখুন', en: 'See More', ar: 'شاهد المزيد' },
-  lifetimeMemberPolicyDesc: { bn: 'দারুল কুরআন ফাউন্ডেশনের নীতি ও আদর্শের সঙ্গে একমত এমন যে কেউ আজীবন সদস্য ও দাতা সদস্য হওয়ার জন্য আবেদন করতে পারবেন।', en: 'Anyone who agrees with the policies and ideals of AS-Sunnah Foundation can apply to become a Lifetime Member and Donor Member.', ar: 'يمكن لأي شخص يوافق على سياسات ومثل مؤسسة السنة التقدم ليكون عضواً مدى الحياة وعضواً متبرعاً.' },
+  lifetimeMemberPolicyDesc: { bn: 'দারুল কুরআন ফাউন্ডেশনের নীতি ও আদর্শের সঙ্গে একমত এমন যে কেউ আজীবন সদস্য ও দাতা সদস্য হওয়ার জন্য আবেদন করতে পারবেন।', en: 'Anyone who agrees with the policies and ideals of Darul Quran Welfare Association can apply to become a Lifetime Member and Donor Member.', ar: 'يمكن لأي شخص يوافق على سياسات ومثل جمعية دار القرآن الخيرية التقدم ليكون عضواً مدى الحياة وعضواً متبرعاً.' },
   lifetimeMemberTypeTitle: { bn: 'আজীবন সদস্য', en: 'Lifetime Member', ar: 'عضو مدى الحياة' },
-  lifetimeMemberTypeDesc: { bn: 'যারা ফাউন্ডেশনের কল্যাণার্থে এককালীন কমপক্ষে এক লক্ষ বা তদূর্ধ্ব টাকা ফাউন্ডেশনের তহবিলে দান করবেন, তারা ফাউন্ডেশনের আজীবন সদস্য হবেন।', en: 'Those who will donate a minimum of one lakh or more to the foundation\'s fund at once for the welfare of the foundation will become Lifetime Members of the foundation.', ar: 'أولئك الذين سيتبرعون بحد أدنى مائة ألف أو أكثر لصندوق المؤسسة دفعة واحدة لرفاهية المؤسسة سيصبحون أعضاء مدى الحياة في المؤسسة.' },
+  lifetimeMemberTypeDesc: { bn: 'যারা ফাউন্ডেশনের কল্যাণার্থে এককালীন কমপক্ষে এক লক্ষ বা তদূর্ধ্ব টাকা ফাউন্ডেশনের তহবিলে দান করবেন, তারা ফাউন্ডেশনের আজীবন সদস্য হবেন।', en: 'Those who will donate a minimum of one lakh or more to the association\'s fund at once for the welfare of the association will become Lifetime Members.', ar: 'أولئك الذين سيتبرعون بحد أدنى مائة ألف أو أكثر لصندوق الجمعية دفعة واحدة لرفاهيتها سيصبحون أعضاء مدى الحياة.' },
   donorMemberTypeTitle: { bn: 'দাতা সদস্য', en: 'Donor Member', ar: 'عضو متبرع' },
-  donorMemberTypeDesc: { bn: 'যারা ফাউন্ডেশনের কল্যাণার্থে এককালীন কমপক্ষে পঞ্চাশ হাজার বা তদূর্ধ্ব টাকা ফাউন্ডেশনের তহবিলে দান করবেন, তারা ফাউন্ডেশনের দাতা সদস্য হবেন।', en: 'Those who will donate a minimum of fifty thousand or more to the foundation\'s fund at once for the welfare of the foundation will become Donor Members of the foundation.', ar: 'أولئك الذين سيتبرعون بحد أدنى خمسين ألفاً أو أكثر لصندوق المؤسسة دفعة واحدة لرفاهية المؤسسة سيصبحون أعضاء متبرعين في المؤسسة.' },
+  donorMemberTypeDesc: { bn: 'যারা ফাউন্ডেশনের কল্যাণার্থে এককালীন কমপক্ষে পঞ্চাশ হাজার বা তদূর্ধ্ব টাকা ফাউন্ডেশনের তহবিলে দান করবেন, তারা ফাউন্ডেশনের দাতা সদস্য হবেন।', en: 'Those who will donate a minimum of fifty thousand or more to the association\'s fund at once for the welfare of the association will become Donor Members.', ar: 'أولئك الذين سيتبرعون بحد أدنى خمسين ألفاً أو أكثر لصندوق الجمعية دفعة واحدة لرفاهيتها سيصبحون أعضاء متبرعين.' },
   memberApplicationTitle: { bn: 'সদস্য আবেদন', en: 'Member Application', ar: 'طلب العضوية' },
   memberApplicationSubtitle: { bn: 'আপনি যদি সদস্য হতে ইচ্ছুক হন, তাহলে নিচের তথ্যটি পূরণ করুন।', en: 'If you wish to become a member, please fill in the information below.', ar: 'إذا كنت ترغب في أن تصبح عضواً، يرجى ملء المعلومات أدناه.' },
   
   // Volunteer Tab
   volunteerJoinTitle: { bn: 'আমাদের সহযোগী হন', en: 'Become Our Partner', ar: 'كن شريكنا' },
-  volunteerJoinDesc: { bn: 'দারুল কুরআন ফাউন্ডেশনের স্বেচ্ছাসেবক হয়ে সমাজ পরিবর্তনের সাথী হন। আল্লাহর সন্তুষ্টির উদ্দেশ্যে নিজেকে নিয়োজিত করুন মানবসেবায়।', en: 'Become a volunteer of AS-Sunnah Foundation and partner in social change. Devote yourself to serving humanity for the pleasure of Allah.', ar: 'كن متطوعاً في مؤسسة السنة وكن شريكاً في التغيير الاجتماعي. كرس نفسك لخدمة الإنسانية لإرضاء الله.' },
+  volunteerJoinDesc: { bn: 'দারুল কুরআন ফাউন্ডেশনের স্বেচ্ছাসেবক হয়ে সমাজ পরিবর্তনের সাথী হন। আল্লাহর সন্তুষ্টির উদ্দেশ্যে নিজেকে নিয়োজিত করুন মানবসেবায়।', en: 'Become a volunteer of Darul Quran Welfare Association and partner in social change. Devote yourself to serving humanity for the pleasure of Allah.', ar: 'كن متطوعاً في جمعية دار القرآن الخيرية وكن شريكاً في التغيير الاجتماعي. كرس نفسك لخدمة الإنسانية لإرضاء الله.' },
   volunteerDesc2: { bn: 'আসুন, আমরা মানুষের জন্য কিছু করি। আপনার সদিচ্ছা ও সময় বদলে দিতে পারে কোনো অসহায় মানুষের দিন। নিজেকে নির্দিষ্ট করুন দাওয়াহ, সেবামূলক ও মানবিক কাজে। এখনই যুক্ত হোন আমাদের স্বেচ্ছাসেবক টিমে!', en: 'Let\'s do something for people. Your goodwill and time can change the day of a helpless person. Dedicate yourself to da\'wah, service-oriented and humanitarian work. Join our volunteer team now!', ar: 'دعونا نفعل شيئاً للناس. حسن نيتك ووقتك يمكن أن يغير يوم شخص عاجز. كرس نفسك للدعوة والعمل الخدمي والإنساني. انضم إلى فريقنا التطوعي الآن!' },
   volunteerRulesTitle: { bn: 'স্বেচ্ছাসেবক হওয়ার নিয়ম ও শর্তাবলি:', en: 'Rules and Conditions for Becoming a Volunteer:', ar: 'القواعد والشروط لتصبح متطوعاً:' },
-  volunteerRule1: { bn: 'দারুল কুরআন ফাউন্ডেশনের নীতি ও আদর্শের প্রতি একান্ত হতে হবে।', en: 'Must be committed to the policies and ideals of AS-Sunnah Foundation.', ar: 'يجب أن يكون ملتزماً بسياسات ومثل مؤسسة السنة.' },
+  volunteerRule1: { bn: 'দারুল কুরআন ফাউন্ডেশনের নীতি ও আদর্শের প্রতি একান্ত হতে হবে।', en: 'Must be committed to the policies and ideals of Darul Quran Welfare Association.', ar: 'يجب أن يكون ملتزماً بسياسات ومثل جمعية دار القرآن الخيرية.' },
   volunteerRule2: { bn: 'সেবামূলক কাজে আগ্রহী হতে হবে।', en: 'Must be interested in service-oriented work.', ar: 'يجب أن يكون مهتماً بالعمل الخدمي.' },
   volunteerRule3: { bn: 'কোনো রকম পার্থিব স্বার্থের প্রত্যাশা করা যাবে না।', en: 'No worldly benefits should be expected.', ar: 'لا ينبغي توقع أي فوائد دنيوية.' },
   volunteerRule4: { bn: 'প্রকৃত ব্যবস্থাপনার আমানতদারি বজায় রাখতে হবে।', en: 'Must maintain the integrity of genuine management.', ar: 'يجب الحفاظ على نزاهة الإدارة الحقيقية.' },
   volunteerQuote: { bn: 'মানুষের মধ্যে সর্বোত্তম সেই ব্যক্তি, যে মানুষের উপকার করে। (সহীহ আল-জামে আস-সগীর, ৩৬৯)', en: 'The best among people is he who benefits people. (Sahih al-Jami\' as-Saghir, 369)', ar: 'خير الناس من ينفع الناس. (صحيح الجامع الصغير، 369)' },
   volunteerApplicationTitle: { bn: 'স্বেচ্ছাসেবক আবেদন', en: 'Volunteer Application', ar: 'طلب المتطوع' },
-  volunteerApplicationSubtitle: { bn: 'আপনি যদি দারুল কুরআন ফাউন্ডেশনের যেকোনো প্রকল্পের স্বেচ্ছাসেবক হিসেবে কাজ করতে চান, তাহলে নিচের আবেদন ফরমটি পূরণ করুন।', en: 'If you wish to work as a volunteer in any project of AS-Sunnah Foundation, please fill in the application form below.', ar: 'إذا كنت ترغب في العمل كمتطوع في أي مشروع من مشاريع مؤسسة السنة، يرجى ملء نموذج الطلب أدناه.' },
+  volunteerApplicationSubtitle: { bn: 'আপনি যদি দারুল কুরআন ফাউন্ডেশনের যেকোনো প্রকল্পের স্বেচ্ছাসেবক হিসেবে কাজ করতে চান, তাহলে নিচের আবেদন ফরমটি পূরণ করুন।', en: 'If you wish to work as a volunteer in any project of Darul Quran Welfare Association, please fill in the application form below.', ar: 'إذا كنت ترغب في العمل كمتطوع في أي مشروع من مشاريع جمعية دار القرآن الخيرية، يرجى ملء نموذج الطلب أدناه.' },
   volunteerReadMore: { bn: 'আরও পড়ুন', en: 'Read More', ar: 'اقرأ المزيد' },
   volunteerApplicationSubmitted: { bn: 'স্বেচ্ছাসেবক আবেদন সফলভাবে জমা দেওয়া হয়েছে', en: 'Volunteer application submitted successfully', ar: 'تم تقديم طلب المتطوع بنجاح' },
   volunteerApplicationError: { bn: 'আবেদন জমা দেওয়ার সময় একটি ত্রুটি হয়েছে', en: 'An error occurred while submitting the application', ar: 'حدث خطأ أثناء تقديم الطلب' },
@@ -236,7 +451,7 @@ const DICT: Dictionary = {
   volunteerFormPreviousExperience: { bn: 'পূর্বে স্বেচ্ছাসেবক ছিলেন?', en: 'Previous Volunteer Experience?', ar: 'تجربة متطوع سابقة؟' },
   volunteerFormProfileImage: { bn: 'সাম্প্রতিক ছবি', en: 'Recent Photo', ar: 'صورة حديثة' },
   volunteerFormWasVolunteer: { bn: 'পূর্বে স্বেচ্ছাসেবক হিসেবে সম্পৃক্ত ছিলেন?', en: 'Were you previously involved as a volunteer?', ar: 'هل كنت مشاركاً سابقاً كمتطوع؟' },
-  volunteerFormProjectDescription: { bn: 'আপনি যদি ইতিপূর্বে দারুল কুরআন ফাউন্ডেশনের কোনো প্রকল্পে স্বেচ্ছাসেবক হিসেবে সম্পৃক্ত হয়ে থাকেন, তাহলে প্রকল্প অনুযায়ী আপনার সেবা কার্যক্রম সম্পর্কে তথ্য দিন।', en: 'If you have previously been involved as a volunteer in any project of AS-Sunnah Foundation, please provide information about your service activities according to the project.', ar: 'إذا كنت قد شاركت سابقاً كمتطوع في أي مشروع من مشاريع مؤسسة السنة، يرجى تقديم معلومات حول أنشطة خدمتك وفقاً للمشروع.' },
+  volunteerFormProjectDescription: { bn: 'আপনি যদি ইতিপূর্বে দারুল কুরআন ফাউন্ডেশনের কোনো প্রকল্পে স্বেচ্ছাসেবক হিসেবে সম্পৃক্ত হয়ে থাকেন, তাহলে প্রকল্প অনুযায়ী আপনার সেবা কার্যক্রম সম্পর্কে তথ্য দিন।', en: 'If you have previously been involved as a volunteer in any project of Darul Quran Welfare Association, please provide information about your service activities according to the project.', ar: 'إذا كنت قد شاركت سابقاً كمتطوع في أي مشروع من مشاريع جمعية دار القرآن الخيرية، يرجى تقديم معلومات حول أنشطة خدمتك وفقاً للمشروع.' },
   volunteerFormNotUsingFacebook: { bn: 'ব্যবহার করি না', en: 'Not using', ar: 'لا أستخدم' },
   volunteerFormRequiredNote: { bn: '* চিহ্নিত তথ্যগুলো পূরণ করা বাধ্যতামূলক, অনুপস্থিত তথ্য গ্রহণযোগ্য নয়।', en: '* Marked fields are mandatory, incomplete information will not be accepted.', ar: '* الحقول المميزة إلزامية، لن يتم قبول المعلومات غير المكتملة.' },
   volunteerFormSubmitting: { bn: 'জমা দেওয়া হচ্ছে...', en: 'Submitting...', ar: 'جاري الإرسال...' },
@@ -366,22 +581,22 @@ const DICT: Dictionary = {
   termsConditions: { bn: 'পরিবেশ ও শর্তাবলী', en: 'Terms & Conditions', ar: 'الشروط والأحكام' },
   termsPageTitle: { bn: 'ব্যবহারের শর্তাবলী', en: 'Terms & Conditions', ar: 'الشروط والأحكام' },
   termsIntroTitle: { bn: 'ব্যবহারের শর্তাবলী', en: 'Terms of Use', ar: 'شروط الاستخدام' },
-  termsIntroBody1: { bn: 'আপনি যখন দারুল কুরআন ফাউন্ডেশনের ওয়েবসাইট পরিদর্শন করেন, তখন আমাদের ব্যবহারের শর্তাবলিতে সম্মতি প্রদান করেন।', en: 'When you visit the AS-Sunnah Foundation website, you agree to our terms of use.', ar: 'عند زيارتك لموقع مؤسسة السنة، فإنك توافق على شروط الاستخدام الخاصة بنا.' },
+  termsIntroBody1: { bn: 'আপনি যখন দারুল কুরআন ফাউন্ডেশনের ওয়েবসাইট পরিদর্শন করেন, তখন আমাদের ব্যবহারের শর্তাবলিতে সম্মতি প্রদান করেন।', en: 'When you visit the Darul Quran Welfare Association website, you agree to our terms of use.', ar: 'عند زيارتك لموقع جمعية دار القرآن الخيرية، فإنك توافق على شروط الاستخدام الخاصة بنا.' },
   termsIntroBody2: { bn: 'ওয়েবসাইটের যেকোনো অংশ ব্যবহারের আগে অনুগ্রহ করে এই শর্তাবলি সতর্কতার সাথে পর্যালোচনা করুন।', en: 'Please review these terms carefully before using any part of the site.', ar: 'يرجى مراجعة هذه الشروط بعناية قبل استخدام أي جزء من الموقع.' },
   termsTrademarkTitle: { bn: 'ট্রেডমার্ক', en: 'Trademarks', ar: 'العلامات التجارية' },
-  termsTrademarkBody: { bn: 'দারুল কুরআন ফাউন্ডেশন এবং এই সাইটে উল্লেখিত অন্যান্য চিহ্নসমূহ শুধু দারুল কুরআন ফাউন্ডেশনের মালিকানাধীন ট্রেডমার্ক। অনুমোদন ব্যতীত এগুলো এমন কোনো পণ্য বা সেবার সঙ্গে ব্যবহার করা যাবে না যা ফাউন্ডেশনের নয়, কিংবা যা বিভ্রান্তি সৃষ্টি করে অথবা ফাউন্ডেশনের সুনাম ক্ষুণ্ণ করে।', en: 'AS-Sunnah Foundation and the other marks referenced on this site are trademarks owned solely by the foundation. They may not be used, without authorization, in connection with any product or service that is not the foundation’s or in any manner likely to cause confusion or harm its reputation.', ar: 'إن اسم مؤسسة السنة وسائر العلامات المذكورة في هذا الموقع هي علامات تجارية مملوكة حصراً للمؤسسة. لا يجوز استخدامها، دون إذن، مع أي منتج أو خدمة ليست تابعة للمؤسسة أو بطريقة قد تسبب اللبس أو تسيء إلى سمعتها.' },
+  termsTrademarkBody: { bn: 'দারুল কুরআন ফাউন্ডেশন এবং এই সাইটে উল্লেখিত অন্যান্য চিহ্নসমূহ শুধু দারুল কুরআন ফাউন্ডেশনের মালিকানাধীন ট্রেডমার্ক। অনুমোদন ব্যতীত এগুলো এমন কোনো পণ্য বা সেবার সঙ্গে ব্যবহার করা যাবে না যা ফাউন্ডেশনের নয়, কিংবা যা বিভ্রান্তি সৃষ্টি করে অথবা ফাউন্ডেশনের সুনাম ক্ষুণ্ণ করে।', en: 'Darul Quran Welfare Association and the other marks referenced on this site are trademarks owned solely by the association. They may not be used, without authorization, in connection with any product or service that is not the association’s or in any manner likely to cause confusion or harm its reputation.', ar: 'إن اسم جمعية دار القرآن الخيرية وسائر العلامات المذكورة في هذا الموقع هي علامات تجارية مملوكة حصراً للجمعية. لا يجوز استخدامها، دون إذن، مع أي منتج أو خدمة ليست تابعة للجمعية أو بطريقة قد تسبب اللبس أو تسيء إلى سمعتها.' },
   termsCopyrightTitle: { bn: 'কপিরাইট', en: 'Copyright', ar: 'حقوق النشر' },
-  termsCopyrightBody: { bn: 'এই ওয়েবসাইটের সমস্ত উপাদান—যেমন টেক্সট, গ্রাফিক্স, লোগো, আইকন, ছবি, অডিও-ভিডিও ক্লিপ, ডিজিটাল ডাউনলোড ও সফটওয়্যার—একান্তই দারুল কুরআন ফাউন্ডেশনের সম্পত্তি এবং বাংলাদেশ ও আন্তর্জাতিক কপিরাইট আইনের আওতায় সুরক্ষিত। এসব উপাদানের অননুমোদিত ব্যবহার, অনুলিপি বা বিতরণের ক্ষেত্রে ফাউন্ডেশন প্রয়োজনীয় আইনি ব্যবস্থা গ্রহণের অধিকার রাখে।', en: 'All materials on this website—text, graphics, logos, icons, images, audio-video clips, digital downloads, software, and more—are the exclusive property of AS-Sunnah Foundation and are protected under Bangladesh and international copyright laws. Any unauthorized use, reproduction, or distribution empowers the foundation to take appropriate legal action.', ar: 'جميع المواد الموجودة على هذا الموقع، بما في ذلك النصوص والرسومات والشعارات والأيقونات والصور والمقاطع الصوتية والمرئية والتنزيلات الرقمية والبرمجيات، هي ملك حصري لمؤسسة السنة ومحميّة بموجب قوانين حقوق النشر في بنغلادش والقوانين الدولية. يحق للمؤسسة اتخاذ الإجراءات القانونية اللازمة ضد أي استخدام أو نسخ أو توزيع غير مصرح به.' },
+  termsCopyrightBody: { bn: 'এই ওয়েবসাইটের সমস্ত উপাদান—যেমন টেক্সট, গ্রাফিক্স, লোগো, আইকন, ছবি, অডিও-ভিডিও ক্লিপ, ডিজিটাল ডাউনলোড ও সফটওয়্যার—একান্তই দারুল কুরআন ফাউন্ডেশনের সম্পত্তি এবং বাংলাদেশ ও আন্তর্জাতিক কপিরাইট আইনের আওতায় সুরক্ষিত। এসব উপাদানের অননুমোদিত ব্যবহার, অনুলিপি বা বিতরণের ক্ষেত্রে ফাউন্ডেশন প্রয়োজনীয় আইনি ব্যবস্থা গ্রহণের অধিকার রাখে।', en: 'All materials on this website—text, graphics, logos, icons, images, audio-video clips, digital downloads, software, and more—are the exclusive property of Darul Quran Welfare Association and are protected under Bangladesh and international copyright laws. Any unauthorized use, reproduction, or distribution empowers the association to take appropriate legal action.', ar: 'جميع المواد الموجودة على هذا الموقع، بما في ذلك النصوص والرسومات والشعارات والأيقونات والصور والمقاطع الصوتية والمرئية والتنزيلات الرقمية والبرمجيات، هي ملك حصري لجمعية دار القرآن الخيرية ومحميّة بموجب قوانين حقوق النشر في بنغلادش والقوانين الدولية. يحق للجمعية اتخاذ الإجراءات القانونية اللازمة ضد أي استخدام أو نسخ أو توزيع غير مصرح به.' },
   termsAccountSecurityTitle: { bn: 'অ্যাকাউন্টের সুরক্ষা', en: 'Account Security', ar: 'أمان الحساب' },
   termsAccountSecurityBody: { bn: 'ওয়েবসাইটের কিছু নির্দিষ্ট অংশে অ্যাকাউন্ট তৈরি করে ব্যবহারকারীর নাম ও পাসওয়ার্ড ব্যবহারের সুযোগ রয়েছে। নিজের অ্যাকাউন্ট তথ্যের নিরাপত্তা বজায় রাখার সম্পূর্ণ দায়িত্ব ব্যবহারকারীর, এবং তার অ্যাকাউন্টের মাধ্যমে সম্পাদিত সকল কার্যক্রমের জন্য ব্যবহারকারীকেই দায় বহন করতে হবে।', en: 'Certain areas of the website allow you to create an account with a username and password. You are solely responsible for maintaining the confidentiality of those credentials and for all activities that occur under your account.', ar: 'تسمح بعض أجزاء الموقع بإنشاء حساب باستخدام اسم مستخدم وكلمة مرور. أنت المسؤول وحدك عن الحفاظ على سرية بيانات الدخول وعن أي نشاط يتم عبر حسابك.' },
   termsLicenseTitle: { bn: 'লাইসেন্স ও সাইট ব্যবহারের অনুমতি', en: 'License & Site Use', ar: 'الترخيص واستخدام الموقع' },
-  termsLicenseBody1: { bn: 'দারুল কুরআন ফাউন্ডেশন এই ওয়েবসাইট ব্যবহারের জন্য আপনাকে একটি সীমিত ও অ-হস্তান্তরযোগ্য লাইসেন্স প্রদান করছে। নিয়মিত পেজ ক্যাশিং ছাড়া ওয়েবসাইটের কোনো উপাদান ডাউনলোড বা পরিবর্তন করা ফাউন্ডেশনের পূর্বানুমতি ছাড়া বৈধ নয়।', en: 'AS-Sunnah Foundation grants you a limited, non-transferable license to use this website. Other than regular page caching, you may not download, modify, or alter any part of the site without prior permission from the foundation.', ar: 'تمنحك مؤسسة السنة ترخيصاً محدوداً وغير قابل للتحويل لاستخدام هذا الموقع. وباستثناء التخزين المؤقت الاعتيادي للصفحات، لا يجوز تنزيل أو تعديل أي جزء من الموقع دون إذن مسبق من المؤسسة.' },
-  termsLicenseBody2: { bn: 'ওয়েবসাইটের কোনো অংশ পুনঃউৎপাদন, অনুলিপি, বিক্রয় বা বাণিজ্যিক উদ্দেশ্যে ব্যবহার সম্পূর্ণ নিষিদ্ধ। অনুমতি ছাড়া মেটা ট্যাগ বা লুকানো টেক্সটে ফাউন্ডেশনের নাম বা ট্রেডমার্ক ব্যবহার করা যাবে না, এবং যেকোনো অননুমোদিত ব্যবহার সঙ্গে সঙ্গে প্রদত্ত লাইসেন্স বাতিল করবে।', en: 'Reproducing, copying, selling, or exploiting any portion of the site for commercial purposes is strictly prohibited. Using the foundation’s name or trademarks in meta tags or hidden text without consent is forbidden, and any unauthorized use immediately terminates the granted license.', ar: 'يُحظر تماماً إعادة إنتاج أو نسخ أو بيع أو استغلال أي جزء من الموقع لأغراض تجارية. كما يُمنع استخدام اسم المؤسسة أو علاماتها التجارية في الوسوم الوصفية أو النصوص المخفية دون موافقة، وأي استخدام غير مصرح به يؤدي إلى إلغاء الترخيص الممنوح فوراً.' },
+  termsLicenseBody1: { bn: 'দারুল কুরআন ফাউন্ডেশন এই ওয়েবসাইট ব্যবহারের জন্য আপনাকে একটি সীমিত ও অ-হস্তান্তরযোগ্য লাইসেন্স প্রদান করছে। নিয়মিত পেজ ক্যাশিং ছাড়া ওয়েবসাইটের কোনো উপাদান ডাউনলোড বা পরিবর্তন করা ফাউন্ডেশনের পূর্বানুমতি ছাড়া বৈধ নয়।', en: 'Darul Quran Welfare Association grants you a limited, non-transferable license to use this website. Other than regular page caching, you may not download, modify, or alter any part of the site without prior permission from the association.', ar: 'تمنحك جمعية دار القرآن الخيرية ترخيصاً محدوداً وغير قابل للتحويل لاستخدام هذا الموقع. وباستثناء التخزين المؤقت الاعتيادي للصفحات، لا يجوز تنزيل أو تعديل أي جزء من الموقع دون إذن مسبق من الجمعية.' },
+  termsLicenseBody2: { bn: 'ওয়েবসাইটের কোনো অংশ পুনঃউৎপাদন, অনুলিপি, বিক্রয় বা বাণিজ্যিক উদ্দেশ্যে ব্যবহার সম্পূর্ণ নিষিদ্ধ। অনুমতি ছাড়া মেটা ট্যাগ বা লুকানো টেক্সটে ফাউন্ডেশনের নাম বা ট্রেডমার্ক ব্যবহার করা যাবে না, এবং যেকোনো অননুমোদিত ব্যবহার সঙ্গে সঙ্গে প্রদত্ত লাইসেন্স বাতিল করবে।', en: 'Reproducing, copying, selling, or exploiting any portion of the site for commercial purposes is strictly prohibited. Using the association’s name or trademarks in meta tags or hidden text without consent is forbidden, and any unauthorized use immediately terminates the granted license.', ar: 'يُحظر تماماً إعادة إنتاج أو نسخ أو بيع أو استغلال أي جزء من الموقع لأغراض تجارية. كما يُمنع استخدام اسم الجمعية أو علاماتها التجارية في الوسوم الوصفية أو النصوص المخفية دون موافقة، وأي استخدام غير مصرح به يؤدي إلى إلغاء الترخيص الممنوح فوراً.' },
   termsUserContentTitle: { bn: 'ব্যবহারকারীর জমাকৃত কনটেন্ট', en: 'User-Submitted Content', ar: 'المحتوى المقدم من المستخدم' },
-  termsUserContentBody1: { bn: 'আপনি যদি ওয়েবসাইটে কোনো মতামত, ফটোগ্রাফ বা অন্যান্য কনটেন্ট জমা দেন, তাহলে আপনি দারুল কুরআন ফাউন্ডেশন ও তার অনুমোদিত সহযোগীদের জন্য সেই কনটেন্ট ব্যবহারের উদ্দেশ্যে একটি অ-এক্সক্লুসিভ, রয়্যালটি-মুক্ত, স্থায়ী ও পরিবর্তন-অযোগ্য লাইসেন্স প্রদান করছেন।', en: 'If you submit opinions, photographs, or other content to the website, you grant AS-Sunnah Foundation and its authorized partners a non-exclusive, royalty-free, perpetual, and irrevocable license to use that content.', ar: 'إذا قمت بتقديم آراء أو صور أو أي محتوى آخر إلى الموقع، فإنك تمنح مؤسسة السنة وشركاءها المعتمدين ترخيصاً غير حصري ومجاني ودائماً وغير قابل للإلغاء لاستخدام ذلك المحتوى.' },
-  termsUserContentBody2: { bn: 'কনটেন্টের মালিকানা আপনার কাছেই থাকবে, তবে তা যথাযথ ও আইনানুগ কিনা তা নিশ্চিত করার দায়িত্ব আপনার। প্রয়োজন মনে করলে ফাউন্ডেশন যেকোনো কনটেন্ট মুছে ফেলার অধিকার সংরক্ষণ করে।', en: 'You retain ownership of your submissions, but you are responsible for ensuring they are accurate and lawful. The foundation reserves the right to remove any content at its discretion.', ar: 'تظل ملكية المواد المقدمة لك، لكنك تتحمل مسؤولية التأكد من قانونيتها وصحتها. وتحتفظ المؤسسة بالحق في حذف أي محتوى إذا رأت ذلك ضرورياً.' },
+  termsUserContentBody1: { bn: 'আপনি যদি ওয়েবসাইটে কোনো মতামত, ফটোগ্রাফ বা অন্যান্য কনটেন্ট জমা দেন, তাহলে আপনি দারুল কুরআন ফাউন্ডেশন ও তার অনুমোদিত সহযোগীদের জন্য সেই কনটেন্ট ব্যবহারের উদ্দেশ্যে একটি অ-এক্সক্লুসিভ, রয়্যালটি-মুক্ত, স্থায়ী ও পরিবর্তন-অযোগ্য লাইসেন্স প্রদান করছেন।', en: 'If you submit opinions, photographs, or other content to the website, you grant Darul Quran Welfare Association and its authorized partners a non-exclusive, royalty-free, perpetual, and irrevocable license to use that content.', ar: 'إذا قمت بتقديم آراء أو صور أو أي محتوى آخر إلى الموقع، فإنك تمنح جمعية دار القرآن الخيرية وشركاءها المعتمدين ترخيصاً غير حصري ومجاني ودائماً وغير قابل للإلغاء لاستخدام ذلك المحتوى.' },
+  termsUserContentBody2: { bn: 'কনটেন্টের মালিকানা আপনার কাছেই থাকবে, তবে তা যথাযথ ও আইনানুগ কিনা তা নিশ্চিত করার দায়িত্ব আপনার। প্রয়োজন মনে করলে ফাউন্ডেশন যেকোনো কনটেন্ট মুছে ফেলার অধিকার সংরক্ষণ করে।', en: 'You retain ownership of your submissions, but you are responsible for ensuring they are accurate and lawful. The association reserves the right to remove any content at its discretion.', ar: 'تظل ملكية المواد المقدمة لك، لكنك تتحمل مسؤولية التأكد من قانونيتها وصحتها. وتحتفظ الجمعية بالحق في حذف أي محتوى إذا رأت ذلك ضرورياً.' },
   termsLiabilityTitle: { bn: 'দায় সীমাবদ্ধতা', en: 'Limitation of Liability', ar: 'تحديد المسؤولية' },
-  termsLiabilityBody1: { bn: 'এই ওয়েবসাইটটি “যেমন আছে” ভিত্তিতে সরবরাহ করা হয় এবং এর কার্যকারিতা, নির্ভরযোগ্যতা বা কনটেন্টের সঠিকতা সম্পর্কে দারুল কুরআন ফাউন্ডেশন কোনো প্রত্যক্ষ বা পরোক্ষ নিশ্চয়তা প্রদান করে না। ওয়েবসাইট ব্যবহারের সম্পূর্ণ দায় আপনার নিজের।', en: 'This website is provided “as is,” and AS-Sunnah Foundation makes no express or implied warranties regarding its functionality, reliability, or content accuracy. You agree that you use the site entirely at your own risk.', ar: 'يُقدَّم هذا الموقع "كما هو"، ولا تقدم مؤسسة السنة أي ضمانات صريحة أو ضمنية بشأن أدائه أو موثوقيته أو دقة محتواه. باستخدامك للموقع فإنك تتحمل المسؤولية كاملة.' },
+  termsLiabilityBody1: { bn: 'এই ওয়েবসাইটটি “যেমন আছে” ভিত্তিতে সরবরাহ করা হয় এবং এর কার্যকারিতা, নির্ভরযোগ্যতা বা কনটেন্টের সঠিকতা সম্পর্কে দারুল কুরআন ফাউন্ডেশন কোনো প্রত্যক্ষ বা পরোক্ষ নিশ্চয়তা প্রদান করে না। ওয়েবসাইট ব্যবহারের সম্পূর্ণ দায় আপনার নিজের।', en: 'This website is provided “as is,” and Darul Quran Welfare Association makes no express or implied warranties regarding its functionality, reliability, or content accuracy. You agree that you use the site entirely at your own risk.', ar: 'يُقدَّم هذا الموقع "كما هو"، ولا تقدم جمعية دار القرآن الخيرية أي ضمانات صريحة أو ضمنية بشأن أدائه أو موثوقيته أو دقة محتواه. باستخدامك للموقع فإنك تتحمل المسؤولية كاملة.' },
   termsLiabilityBody2: { bn: 'আমরা ওয়েবসাইট, সার্ভার বা ইমেইল যোগাযোগে ভাইরাস না থাকার নিশ্চয়তা দিই না এবং ওয়েবসাইট ব্যবহারের ফলে সৃষ্ট কোনো ক্ষতির জন্য দায়ী থাকব না।', en: 'We do not warrant that the website, servers, or email communications are free of viruses, and we are not liable for any damages arising from your use of the site.', ar: 'لا نضمن خلو الموقع أو الخوادم أو الرسائل الإلكترونية من الفيروسات، ولسنا مسؤولين عن أي أضرار قد تنتج عن استخدامك للموقع.' },
   termsRefundTitle: { bn: 'রিফান্ড নীতি', en: 'Refund Policy', ar: 'سياسة الاسترجاع' },
   termsRefundBody1: { bn: 'যদি কোনো দাতা অনুদান ফেরত নিতে চান, তবে অনুদানের তারিখ থেকে ১০ দিনের মধ্যে যথাযথ প্রমাণসহ আবেদন করতে হবে। নির্দিষ্ট প্রকল্পের জন্য প্রদত্ত অনুদান ওই সময়ের মধ্যেই ব্যয় হয়ে গেলে তা ফেরতযোগ্য নয়।', en: 'If a donor wishes to request a refund, they must apply with proper documentation within 10 days of the donation date. Contributions earmarked for a specific project are non-refundable if the funds have already been spent within that window.', ar: 'إذا رغب متبرع في استرداد تبرعه فعليه التقدم بطلب مرفق بالمستندات اللازمة خلال عشرة أيام من تاريخ التبرع. التبرعات المخصصة لمشروع معين لا تُسترد إذا تم صرفها خلال تلك الفترة.' },
@@ -390,7 +605,7 @@ const DICT: Dictionary = {
   termsGoverningLawTitle: { bn: 'প্রযোজ্য আইন', en: 'Governing Law', ar: 'القانون الحاكم' },
   termsGoverningLawBody: { bn: 'ওয়েবসাইট ব্যবহার করার মাধ্যমে আপনি সম্মত হচ্ছেন যে এই শর্তাবলি এবং এ থেকে উদ্ভূত যেকোনো বিতর্ক বাংলাদেশের আইন অনুযায়ী নিষ্পত্তি হবে।', en: 'By using this website you agree that these terms, and any disputes arising from them, will be governed by the laws of Bangladesh.', ar: 'باستخدامك لهذا الموقع فإنك توافق على أن هذه الشروط وأي نزاعات تنشأ عنها تخضع لأحكام قوانين بنغلادش.' },
   termsChangesTitle: { bn: 'নীতিতে পরিবর্তন', en: 'Policy Changes', ar: 'تغييرات السياسة' },
-  termsChangesBody: { bn: 'দারুল কুরআন ফাউন্ডেশন যে কোনো সময় এই শর্তাবলি ও নীতিমালায় পরিবর্তন, সংশোধন বা পরিমার্জন করার অধিকার সংরক্ষণ করে। পূর্ববর্তী শর্তাবলির আওতায় সংঘটিত লঙ্ঘনের ক্ষেত্রে এই পরিবর্তন প্রযোজ্য হবে না।', en: 'AS-Sunnah Foundation reserves the right to modify, amend, or update these terms at any time. Changes do not retroactively apply to violations that occurred under a previous version of the policy.', ar: 'تحتفظ مؤسسة السنة بالحق في تعديل هذه الشروط أو تحديثها في أي وقت، ولا تسري التغييرات بأثر رجعي على المخالفات التي حدثت بموجب النسخ السابقة من السياسة.' },
+  termsChangesBody: { bn: 'দারুল কুরআন ফাউন্ডেশন যে কোনো সময় এই শর্তাবলি ও নীতিমালায় পরিবর্তন, সংশোধন বা পরিমার্জন করার অধিকার সংরক্ষণ করে। পূর্ববর্তী শর্তাবলির আওতায় সংঘটিত লঙ্ঘনের ক্ষেত্রে এই পরিবর্তন প্রযোজ্য হবে না।', en: 'Darul Quran Welfare Association reserves the right to modify, amend, or update these terms at any time. Changes do not retroactively apply to violations that occurred under a previous version of the policy.', ar: 'تحتفظ جمعية دار القرآن الخيرية بالحق في تعديل هذه الشروط أو تحديثها في أي وقت، ولا تسري التغييرات بأثر رجعي على المخالفات التي حدثت بموجب النسخ السابقة من السياسة.' },
   privacyPolicy: { bn: 'গোপনীয়তা নীতি', en: 'Privacy Policy', ar: 'سياسة الخصوصية' },
   copyright: { bn: 'স্বত্ব', en: 'Copyright', ar: 'حقوق النشر' },
   allRightsReserved: { bn: 'সর্বস্বত্ব সংরক্ষিত', en: 'All Rights Reserved', ar: 'جميع الحقوق محفوظة' },
@@ -398,7 +613,7 @@ const DICT: Dictionary = {
   // Contact form
   contactForm: { bn: 'যোগাযোগ ফর্ম', en: 'Contact Form', ar: 'نموذج الاتصال' },
   ourAddress: { bn: 'আমাদের ঠিকানা', en: 'Our Address', ar: 'عنواننا' },
-  contactAddress: { bn: 'রোড-৭০, ব্লক-সি, আফতাবনগর, ঢাকা', en: 'Road-70, Block-C, Aftabnagar, Dhaka', ar: 'الطريق 70، بلوك ج، أفتاب ناجار، دكا' },
+  contactAddress: { bn: 'ময়মনসিংহ, বাংলাদেশ', en: 'Mymensingh, Bangladesh', ar: 'ميمينسينغ، بنغلاديش' },
   frequentlyAskedQuestions: { bn: 'সচরাচর জিজ্ঞাসিত প্রশ্ন', en: 'Frequently Asked Questions', ar: 'الأسئلة الشائعة' },
   yourEmail: { bn: 'আপনার ইমেইল', en: 'Your Email', ar: 'بريدك الإلكتروني' },
   subject: { bn: 'বিষয়', en: 'Subject', ar: 'الموضوع' },
@@ -407,15 +622,15 @@ const DICT: Dictionary = {
   send: { bn: 'পাঠান', en: 'Send', ar: 'إرسال' },
   
   // Contact FAQ Categories
-  shaykhAhmadullah: { bn: 'শায়খ আহমাদুল্লাহ', en: 'Shaykh Ahmadullah', ar: 'الشيخ أحمد الله' },
+  shaykhAhmadullah: { bn: 'শায়খ মাহবুবুল কারীম', en: 'Shaykh Mahbubul Karim', ar: 'الشيخ محبوب الكريم' },
   donationRelated: { bn: 'ডোনেশন সংক্রান্ত', en: 'Donation Related', ar: 'متعلق بالتبرع' },
   volunteerRelated: { bn: 'স্বেচ্ছাসেবক', en: 'Volunteer', ar: 'متطوع' },
   
   // Contact FAQ - Shaykh Questions
-  shaykhQ1: { bn: 'শায়খ আহমাদুল্লাহর কাছ থেকে শরয়ী প্রশ্ন বা পরামর্শ জানতে চাই।', en: 'I want to ask a Sharia question or seek advice from Shaykh Ahmadullah.', ar: 'أريد طرح سؤال شرعي أو طلب نصيحة من الشيخ أحمد الله.' },
-  shaykhA1: { bn: 'লাইভ অনুষ্ঠান "শরয়ী সমাধান" এবং অফিসিয়াল পেইজ/ইউটিউবে প্রশ্ন করতে পারেন। ফোন: +8809610-001089 (শুক্রবার ব্যতীত)।', en: 'You can ask questions on the live program "Sharia Solution" and on the official page/YouTube. Phone: +8809610-001089 (except Friday).', ar: 'يمكنك طرح الأسئلة في البرنامج المباشر "الحل الشرعي" والصفحة الرسمية/يوتيوب. الهاتف: +8809610-001089 (ما عدا الجمعة).' },
-  shaykhQ2: { bn: 'শায়খ আহমাদুল্লাহর সাথে সাক্ষাৎ করতে চাই।', en: 'I want to meet with Shaykh Ahmadullah.', ar: 'أريد مقابلة الشيخ أحمد الله.' },
-  shaykhA2: { bn: 'সময় নির্ধারণ করে সাক্ষাৎ করতে হবে; ইমেইল বা ফোনে যোগাযোগ করুন।', en: 'You need to schedule an appointment; contact via email or phone.', ar: 'تحتاج إلى تحديد موعد؛ اتصل عبر البريد الإلكتروني أو الهاتف.' },
+  shaykhQ1: { bn: 'শায়খ মাহবুবুল কারীমের কাছ থেকে শরয়ী প্রশ্ন বা পরামর্শ জানতে চাই।', en: 'I want to ask a Sharia question or seek advice from Shaykh Mahbubul Karim.', ar: 'أريد طرح سؤال شرعي أو طلب نصيحة من الشيخ محبوب الكريم.' },
+  shaykhA1: { bn: 'অফিসিয়াল পেইজ/ইউটিউবে প্রশ্ন করতে পারেন। ফোন: +8801712583080, +8801755021684।', en: 'You can ask questions on our official page/YouTube. Phone: +8801712583080, +8801755021684.', ar: 'يمكنك طرح الأسئلة عبر الصفحة الرسمية أو اليوتيوب. الهاتف: +8801712583080، +8801755021684.' },
+  shaykhQ2: { bn: 'শায়খ মাহবুবুল কারীমের সাথে সাক্ষাৎ করতে চাই।', en: 'I want to meet with Shaykh Mahbubul Karim.', ar: 'أريد مقابلة الشيخ محبوب الكريم.' },
+  shaykhA2: { bn: 'সময় নির্ধারণ করে সাক্ষাৎ করতে হবে; যোগাযোগ: +8801712583080, +8801755021684।', en: 'You need to schedule an appointment; contact: +8801712583080, +8801755021684.', ar: 'تحتاج إلى تحديد موعد؛ للتواصل: +8801712583080، +8801755021684.' },
   
   // Contact FAQ - Donation Questions
   donationQ1: { bn: 'কিভাবে দান করবো?', en: 'How can I donate?', ar: 'كيف يمكنني التبرع؟' },

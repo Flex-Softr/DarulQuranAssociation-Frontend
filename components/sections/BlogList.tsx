@@ -55,7 +55,7 @@ export default function BlogList({ posts = [] as ReadonlyArray<BlogPost> }): Rea
             key={carouselDir}
             modules={[Navigation, Autoplay]}
             spaceBetween={20}
-            loop={true}
+            loop={posts.length > 3}
             dir={carouselDir}
             onSwiper={(swiper: SwiperType) => {
               swiper.params.navigation = {

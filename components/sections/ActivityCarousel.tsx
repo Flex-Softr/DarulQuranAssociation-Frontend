@@ -158,7 +158,7 @@ export default function ActivityCarousel({ items }: { items?: ReadonlyArray<Acti
             key={carouselDir}
             modules={[Navigation, Autoplay]}
             spaceBetween={20}
-            loop={true}
+            loop={Array.isArray(activities) && activities.length > 3}
             dir={carouselDir}
             onSwiper={(swiper: SwiperType) => {
               swiper.params.navigation = {

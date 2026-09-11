@@ -104,28 +104,46 @@ function FundCard({ fund }: { fund: Fund }): React.ReactElement {
 
 const sampleFunds: ReadonlyArray<Fund> = [
   {
-    id: 'skill',
+    id: 'tube-well',
+    image: 'https://images.unsplash.com/photo-1505764706515-aa95265c5abc?q=80&w=1600&auto=format&fit=crop',
+    title: 'নলকূপ স্থাপন',
+    description: 'বিশুদ্ধ পানির তীব্র সংকট দূর করতে প্রত্যন্ত ও দরিদ্র অঞ্চলে বিশুদ্ধ পানির নলকূপ স্থাপন প্রকল্প।',
+    href: '/donation',
+  },
+  {
+    id: 'emergency-relief',
+    image: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?q=80&w=1600&auto=format&fit=crop',
+    title: 'দুর্যোগে জরুরী ত্রাণ বিতরণ',
+    description: 'বন্যা, ঘুর্ণিঝড় ও দুর্যোগ কবলিত এলাকায় খাদ্য ও নিত্যপ্রয়োজনীয় জরুরি ত্রাণ বিতরণ সহায়তা।',
+    href: '/donation',
+  },
+  {
+    id: 'orphan-care',
+    image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1600&auto=format&fit=crop',
+    title: 'অসহায় এতিমদের শিক্ষা ও ভরণপোষণ',
+    description: 'অবহেলিত ও অসহায় এতিম শিশুদের ধর্মীয় ও আধুনিক শিক্ষা এবং সার্বিক ভরণপোষণের স্থায়ী তহবিল।',
+    href: '/donation',
+  },
+  {
+    id: 'skill-dev',
     image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1600&auto=format&fit=crop',
-    title: 'দারুল কুরআন স্কিল ডেভেলপমেন্ট ইনস্টিটিউট',
-    description: 'দক্ষতা উন্নয়ন ও কর্মমুখী প্রশিক্ষণে আগ্রহীদের জন্য অনুদান তহবিল।',
+    title: 'বৃত্তিমূলক কারিগরি প্রশিক্ষণ ও পুনর্বাসন',
+    description: 'হতদরিদ্র এতিম ও বেকার যুবকদের কারিগরি প্রশিক্ষণের মাধ্যমে স্বাবলম্বী করার তহবিল।',
+    href: '/donation',
   },
   {
-    id: 'winter',
+    id: 'mosque-wudu',
+    image: 'https://images.unsplash.com/photo-1591604466107-b7155a6a9c3e?q=80&w=1600&auto=format&fit=crop',
+    title: 'মসজিদ, মাদরাসা ও অজুখানা নির্মাণ',
+    description: 'মসজিদ, নূরানী মক্তব, মাদরাসা ও অজুখানা নির্মাণ এবং ধর্মীয় অবকাঠামো উন্নয়ন তহবিল।',
+    href: '/donation',
+  },
+  {
+    id: 'iftar-qurbani',
     image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop',
-    title: 'শীতার্ত তহবিল',
-    description: 'শীতে দরিদ্র মানুষের পাশে দাঁড়ানোর লক্ষ্য নিয়ে স্থায়ী তহবিল।',
-  },
-  {
-    id: 'mosque',
-    image: 'https://images.unsplash.com/photo-1591604466107-b7155a6a9c3e?q=80&w=1600&auto=format&fit=crop',
-    title: 'মসজিদ কমপ্লেক্স ও ইসলামীক সেন্টার',
-    description: 'ধর্মীয় ও সামাজিক কার্যক্রমের জন্য নির্মাণ সহায়তা তহবিল।',
-  },
-  {
-    id: 'gferg',
-    image: 'https://images.unsplash.com/photo-1591604466107-b7155a6a9c3e?q=80&w=1600&auto=format&fit=crop',
-    title: 'মসজিদ কমপ্লেক্স ও ইসলামীক সেন্টার',
-    description: 'ধর্মীয় ও সামাজিক কার্যক্রমের জন্য নির্মাণ সহায়তা তহবিল।',
+    title: 'ইফতার ও কুরবানী প্রোগ্রাম',
+    description: 'পবিত্র রমজানে রোজাদারদের মাঝে ইফতার এবং সুবিধাবঞ্চিত পরিবারে কুরবানীর গোশত বিতরণ।',
+    href: '/donation',
   },
 ];
 
@@ -134,12 +152,13 @@ export default function DonationCarousel({ funds }: { funds: ReadonlyArray<Fund>
   const prevRef = React.useRef<HTMLButtonElement | null>(null);
   const nextRef = React.useRef<HTMLButtonElement | null>(null);
   const carouselDir = lang === 'ar' ? 'rtl' : 'ltr';
+  const displayFunds = funds && funds.length > 0 ? funds : sampleFunds;
 
   return (
     <section className="py-10  w-[360px]  sm:w-[420px] md:w-[1000px] lg:w-[1400px]  mx-auto " dir={carouselDir}>
       <Container className="w-full px-0">
         <div className="text-center mb-10">
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-emerald-900">{t('donationCategories')}</h2>
+          <h2 className="text-4xl sm:text-5xl font-extrabold text-emerald-900">{t('danerTohobilBayerKhat')}</h2>
         </div>
         <div className="relative  w-full ">
           {/* Custom navigation buttons */}
@@ -166,7 +185,7 @@ export default function DonationCarousel({ funds }: { funds: ReadonlyArray<Fund>
             key={carouselDir}
             modules={[Navigation, Autoplay]}
             spaceBetween={20}
-            loop={true}
+            loop={displayFunds.length > 3}
             dir={carouselDir}
             onSwiper={(swiper: SwiperType) => {
               swiper.params.navigation = {
@@ -189,7 +208,7 @@ export default function DonationCarousel({ funds }: { funds: ReadonlyArray<Fund>
             }}
             className="pb-10 "
           >
-            {funds.map((fund) => (
+            {displayFunds.map((fund) => (
               <SwiperSlide key={fund.id}>
                 <FundCard fund={fund} />
               </SwiperSlide>

@@ -350,15 +350,15 @@ export default function MemberApplication({ embedded = false }: Props): React.Re
             <span className="font-semibold text-emerald-700">{t('bank')}</span>
             <span className="text-gray-800">Islami Bank Bangladesh PLC</span>
             <span className="font-semibold text-emerald-700">{t('accountName')}</span>
-            <span className="text-gray-800">As sunnah Foundation</span>
+            <span className="text-gray-800">DARUL QURAN WELFARE ASSOCIATION</span>
             <span className="font-semibold text-emerald-700">{t('branch')}</span>
-            <span className="text-gray-800">Badda, Dhaka</span>
+            <span className="text-gray-800">{t('branchValue')}</span>
             <span className="font-semibold text-emerald-700">{t('accountNumber')}</span>
-            <span className="text-gray-800">20503100201496517</span>
+            <span className="text-gray-800 font-mono font-medium">20507770296863508</span>
             <span className="font-semibold text-emerald-700">{t('routingNumber')}</span>
-            <span className="text-gray-800">125260341</span>
+            <span className="text-gray-800 font-mono">125270607</span>
             <span className="font-semibold text-emerald-700">{t('swiftCode')}</span>
-            <span className="text-gray-800">IBBLBDDH</span>
+            <span className="text-gray-800 font-mono">IBBLBDDH140</span>
           </div>
         </div>
       </div>

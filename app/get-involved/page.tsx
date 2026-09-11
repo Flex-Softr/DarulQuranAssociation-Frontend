@@ -19,7 +19,7 @@ export default function GetInvolvedPage(): React.ReactElement {
           <JoinTabs />
 
           {/* <InfoCard title="ব্যাংক ট্রান্সফার / বিকাশ / নগদ">
-            <p>ম্যানুয়াল ডোনেশন পাঠাতে চাইলে আমাদের অফিসিয়াল অ্যাকাউন্টে পাঠান এবং প্রমাণপত্র ইমেইল করুন: autopay@assunnahfoundation.org</p>
+            <p>ম্যানুয়াল ডোনেশন পাঠাতে চাইলে আমাদের অফিসিয়াল অ্যাকাউন্টে পাঠান এবং প্রমাণপত্র ইমেইল করুন: autopay@darulquranbd.org</p>
             <div className="mt-2 text-sm">
               <p>বিকাশ: 01XXXXXXXXX (Merchant)</p>
               <p>নগদ: 01XXXXXXXXX</p>
