@@ -75,6 +75,7 @@ import { useI18n } from '../../components/i18n/LanguageProvider';
 import { getActiveHeroImagesPublic, HeroImage } from '../../services/hero';
 import { getImageUrl } from '../../lib/imageUtils';
 import heroimage from '../../public/img/hero.png';
+import { formatFoundationName } from '../../lib/formatFoundationName';
 
 export default function Hero(): React.ReactElement {
   const { t } = useI18n();
@@ -269,7 +270,7 @@ export default function Hero(): React.ReactElement {
               {/* Left Side - Hero Content */}
               <div className="text-white">
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4 tracking-tight leading-tight drop-shadow-lg">
-                  {heroImages[currentIndex]?.title || t('heroTitle')}
+                  {formatFoundationName(heroImages[currentIndex]?.title || t('heroTitle'))}
                 </h1>
                 <p className="text-md sm:text-lg lg:text-xl text-gray-100 mb-2 leading-relaxed drop-shadow-md w-[90%] lg:w-2/3  ">
                   {heroImages[currentIndex]?.description || `${t('heroSubtitle')} ${t('regNoLabel')}: ${t('regNo')}`}

@@ -14,6 +14,7 @@ import type { Lang } from '../../components/i18n/LanguageProvider';
 import { getClientToken, removeClientToken } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { formatFoundationName } from '../../lib/formatFoundationName';
 
 type NavItem = { href: string; labelKey: Parameters<ReturnType<typeof useI18n>['t']>[0] };
 
@@ -88,18 +89,7 @@ export default function Header(): React.ReactElement {
     router.refresh();
   };
 
-  // Helper function to add line break before last word
-  const formatFoundationName = (text: string) => {
-    const words = text.split(' ');
-    if (words.length <= 1) return text;
-    const lastWord = words[words.length - 1];
-    const rest = words.slice(0, -1).join(' ');
-    return (
-      <>
-        {rest} <br /> {lastWord}
-      </>
-    );
-  };
+
 
   const isDashboardUser = userRole === 'admin' || userRole === 'editor';
   const userMenuTarget = (isDashboardUser ? '/dashboard' : '/profile') as Route;

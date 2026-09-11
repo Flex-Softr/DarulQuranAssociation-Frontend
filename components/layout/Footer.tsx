@@ -7,6 +7,7 @@ import Container from '../../components/layout/Container';
 import { useI18n } from '../../components/i18n/LanguageProvider';
 import { FaLinkedinIn } from "react-icons/fa";
 import { toast } from 'sonner';
+import { formatFoundationName } from '../../lib/formatFoundationName';
 
 function SocialLink({ href, label, icon }: { href: string; label: string; icon: React.ReactElement }) {
   return (
@@ -15,19 +16,6 @@ function SocialLink({ href, label, icon }: { href: string; label: string; icon: 
     </a>
   );
 }
-
-// Helper function to add line break before last word
-const formatFoundationName = (text: string) => {
-  const words = text.split(' ');
-  if (words.length <= 1) return text;
-  const lastWord = words[words.length - 1];
-  const rest = words.slice(0, -1).join(' ');
-  return (
-    <>
-      {rest} <br /> {lastWord}
-    </>
-  );
-};
 
 export default function Footer() {
   const { t } = useI18n();
