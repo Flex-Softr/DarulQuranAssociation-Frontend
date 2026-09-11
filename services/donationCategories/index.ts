@@ -415,10 +415,9 @@ type DonationCategoryQueryParams = {
   searchTerm?: string;
 };
 
-const FIXED_TOKEN = "f3a1d9c6b87e4f209ad4c0c8c1f5e92e3b6a7c4de2af41b0c8f5a6d2c917eb3a"
 export const getAllDonationCategoriesPublic = async (): Promise<DonationCategoryResponse<DonationCategory[]>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/donation-categories`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/donation-categories`, { method: "GET" });
     return await response.json();
   } catch (error) {
     console.error('Error fetching donation categories:', error);
@@ -428,7 +427,7 @@ export const getAllDonationCategoriesPublic = async (): Promise<DonationCategory
 
 export const getDonationCategoryByIdPublic = async (id: string): Promise<DonationCategoryResponse<DonationCategory>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/donation-categories/${id}`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/donation-categories/${id}`, { method: "GET" });
     return await response.json();
   } catch (error) {
     console.error('Error fetching donation category by id:', error);
@@ -438,7 +437,7 @@ export const getDonationCategoryByIdPublic = async (id: string): Promise<Donatio
 
 export const getDonationCategoryBySlugPublic = async (slug: string): Promise<DonationCategoryResponse<DonationCategory>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/donation-categories/${slug}`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/donation-categories/${slug}`, { method: "GET" });
     return await response.json();
   } catch (error) {
     console.error('Error fetching donation category by slug:', error);
@@ -463,8 +462,8 @@ export const getAllDonationCategories = async (
 
     const queryString = query.toString();
     const res = await fetch(
-      `${api.baseUrl}/donation-categories/admin${queryString ? `?${queryString}` : ''}`,
-      { headers: { ...commonHeaders, Authorization: FIXED_TOKEN } }
+      `${api.baseUrl}/donation-categories${queryString ? `?${queryString}` : ''}`,
+      { headers: commonHeaders }
     );
 
     if (!res.ok) {
@@ -503,7 +502,7 @@ export const getDonationCategoryById = async (id: string): Promise<DonationCateg
       'Content-Type': 'application/json',
       ...(lang ? { 'Accept-Language': decodeURIComponent(lang) } : {}),
     };
-    const res = await fetch(`${api.baseUrl}/donation-categories/admin/${id}`, { headers: { ...commonHeaders, Authorization: FIXED_TOKEN } });
+    const res = await fetch(`${api.baseUrl}/donation-categories/${id}`, { headers: commonHeaders });
 
     if (!res.ok) {
       if (res.status === 404) return { success: true, data: undefined as unknown as DonationCategory };
@@ -526,7 +525,7 @@ export const getDonationCategoryBySlug = async (slug: string): Promise<DonationC
       'Content-Type': 'application/json',
       ...(lang ? { 'Accept-Language': decodeURIComponent(lang) } : {}),
     };
-    const res = await fetch(`${api.baseUrl}/donation-categories/admin/${slug}`, { headers: { ...commonHeaders, Authorization: FIXED_TOKEN } });
+    const res = await fetch(`${api.baseUrl}/donation-categories/${slug}`, { headers: commonHeaders });
 
     if (!res.ok) {
       if (res.status === 404) return { success: true, data: undefined as unknown as DonationCategory };

@@ -39,12 +39,9 @@ type GalleryCategoryQueryParams = {
   searchTerm?: string;
 };
 
-const FIXED_TOKEN = "f3a1d9c6b87e4f209ad4c0c8c1f5e92e3b6a7c4de2af41b0c8f5a6d2c917eb3a"
-
-
 export const getAllGalleryCategoriesPublic = async (): Promise<GalleryCategoryResponse<GalleryCategory[]>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/gallery-category`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/gallery-category`, { method: "GET" });
     return await response.json();
   } catch (error) {
     console.error('Error fetching gallery categories:', error);
@@ -54,7 +51,7 @@ export const getAllGalleryCategoriesPublic = async (): Promise<GalleryCategoryRe
 
 export const getGalleryCategoryByIdPublic = async (id: string): Promise<GalleryCategoryResponse<GalleryCategory>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/gallery-category/${id}`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/gallery-category/${id}`, { method: "GET" });
     return await response.json();
   } catch (error) {
     console.error('Error fetching gallery category by id:', error);

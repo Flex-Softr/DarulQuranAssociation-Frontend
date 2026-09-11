@@ -44,11 +44,13 @@ type HeroQueryParams = {
   isActive?: boolean;
 };
 
-const FIXED_TOKEN = "f3a1d9c6b87e4f209ad4c0c8c1f5e92e3b6a7c4de2af41b0c8f5a6d2c917eb3a"
-
 export const getAllHeroImagesPublic = async (): Promise<HeroImageResponse<HeroImage[]>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/hero-images`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const response = await fetch(`${api.baseUrl}/hero-images`, { method: "GET" });
+    if (!response.ok) {
+      console.error('Failed to fetch hero images:', response.status, response.statusText);
+      return { success: false, data: [] };
+    }
     return await response.json();
   } catch (error) {
     console.error('Error fetching hero images:', error);
@@ -58,22 +60,40 @@ export const getAllHeroImagesPublic = async (): Promise<HeroImageResponse<HeroIm
 
 export const getHeroImageByIdPublic = async (id: string): Promise<HeroImageResponse<HeroImage>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/hero-images/${id}`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
-  return await response.json();
+    const isBrowser = typeof window !== 'undefined';
+    const primaryUrl = isBrowser ? `/api/v1/hero-images/${id}` : `${api.baseUrl}/hero-images/${id}`;
+    let response: Response;
+    try {
+      response = await fetch(primaryUrl, { method: "GET" });
+    } catch {
+      response = await fetch(`${api.baseUrl}/hero-images/${id}`, { method: "GET" });
+    }
+    if (!response.ok) {
+      return { success: false, data: undefined as unknown as HeroImage };
+    }
+    return await response.json();
   } catch (error) {
-    console.error('Error fetching hero image by id:', error);
     return { success: true, data: undefined as unknown as HeroImage };
   }
 };
 
 export const getActiveHeroImagesPublic = async (): Promise<HeroImageResponse<HeroImage[]>> => {
   try {
-    const response = await fetch(`${api.baseUrl}/hero-images?isActive=true`, { method: "GET", headers: { Authorization: FIXED_TOKEN } });
+    const isBrowser = typeof window !== 'undefined';
+    const primaryUrl = isBrowser ? `/api/v1/hero-images?isActive=true` : `${api.baseUrl}/hero-images?isActive=true`;
+    let response: Response;
+    try {
+      response = await fetch(primaryUrl, { method: "GET" });
+    } catch {
+      response = await fetch(`${api.baseUrl}/hero-images?isActive=true`, { method: "GET" });
+    }
+    if (!response.ok) {
+      return { success: false, data: [] };
+    }
     return await response.json();
   } catch (error) {
-    console.error('Error fetching active hero images:', error);
     return { success: true, data: [] };
-    }
+  }
 };
 
 export const getAllHeroImages = async (params?: HeroQueryParams): Promise<HeroImageResponse<HeroImage[]>> => {

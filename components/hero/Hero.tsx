@@ -97,8 +97,7 @@ export default function Hero(): React.ReactElement {
           // Fallback to default image
           setHeroImages([{ image: heroimage.src }]);
         }
-      } catch (error) {
-        console.error('Error loading hero images:', error);
+      } catch {
         setHeroImages([{ image: heroimage.src }]);
       } finally {
         setIsLoading(false);

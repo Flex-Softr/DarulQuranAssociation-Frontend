@@ -7,9 +7,9 @@ const SECURITY_HEADERS = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://www.google.com https://www.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https://images.unsplash.com https://*.googleusercontent.com http://localhost:5000 https://i.ytimg.com https://img.youtube.com",
+      "img-src 'self' data: blob: https://images.unsplash.com https://*.googleusercontent.com http://localhost:5000 http://localhost:5002 http://127.0.0.1:5000 http://127.0.0.1:5002 https://i.ytimg.com https://img.youtube.com https://api.darulquranfoundation.org https://api.darulquranwelfareassociation.org",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "connect-src 'self' http://localhost:5000 https://*.sslcommerz.com https://translate.googleapis.com https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://youtu.be https://www.youtube.com https://*.googleapis.com https://api.darulquranfoundation.org https://api.darulquranwelfareassociation.org https://img.youtube.com",
+      "connect-src 'self' http://localhost:5000 http://localhost:5002 http://127.0.0.1:5000 http://127.0.0.1:5002 https://*.sslcommerz.com https://translate.googleapis.com https://api.allorigins.win https://corsproxy.io https://api.codetabs.com https://youtu.be https://www.youtube.com https://*.googleapis.com https://api.darulquranfoundation.org https://api.darulquranwelfareassociation.org https://img.youtube.com",
       "frame-src 'self' https://www.youtube.com https://youtube.com https://*.youtube.com https://img.youtube.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
@@ -37,11 +37,15 @@ const nextConfig = {
   outputFileTracingRoot: process.cwd(),
   async rewrites() {
     const apiBaseUrl =
-      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5002/api/v1";
     return [
       {
         source: "/api/uploads/:path*",
         destination: `${apiBaseUrl}/uploads/:path*`,
+      },
+      {
+        source: "/api/v1/:path*",
+        destination: `${apiBaseUrl}/:path*`,
       },
     ];
   },
@@ -58,8 +62,25 @@ const nextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
+        port: "5002",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "5002",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
         port: "5000",
-        pathname: "/api/v1/uploads/**",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "api.darulquranfoundation.org",
+        pathname: "/**",
       },
     ],
   },

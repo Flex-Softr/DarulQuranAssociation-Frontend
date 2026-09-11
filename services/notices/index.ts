@@ -214,20 +214,12 @@ type NoticeQueryParams = {
 
 
 
-// Fixed token for API requests
-const FIXED_TOKEN = "f3a1d9c6b87e4f209ad4c0c8c1f5e92e3b6a7c4de2af41b0c8f5a6d2c917eb3a"
 export const getAllNoticesPublic = async () => {
   try {
-   // const cookieStore = await cookies();
-   // const lang = cookieStore.get('lang')?.value;
-    const token = FIXED_TOKEN;
-    
     const response = await fetch(`${api.baseUrl}/notices`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        // ...(lang ? { "Accept-Language": lang } : {}),
-        Authorization: token,
       },
       next: {
         tags: ["notices"],
@@ -251,12 +243,10 @@ export const getAllNoticesPublic = async () => {
 
 export const getNoticeByIdPublic = async (id: string): Promise<NoticeResponse<Notice>> => {
   try {
-    const token = FIXED_TOKEN;
     const response = await fetch(`${api.baseUrl}/notices/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: token,
       },
       next: {
         tags: ["notices"],

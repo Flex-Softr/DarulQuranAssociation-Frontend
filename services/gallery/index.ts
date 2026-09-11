@@ -48,7 +48,6 @@ type FetchParams = {
   category?: string;
   type?: GalleryMediaType;
 };
-const FIXED_TOKEN = "f3a1d9c6b87e4f209ad4c0c8c1f5e92e3b6a7c4de2af41b0c8f5a6d2c917eb3a";
 export async function GetGallery(params: FetchParams = {}): Promise<PublicGalleryResponse> {
   const { page = 1, limit = 12, year, category, type = "image" } = params;
 
@@ -61,20 +60,11 @@ export async function GetGallery(params: FetchParams = {}): Promise<PublicGaller
     if (category) qs.set("category", category);
     if (type) qs.set("type", type);
 
-    // Public GET is available; use auth header only if a cookie token exists (harmless)
-    const cookieToken = (await cookies()).get(auth.tokenKey)?.value || "";
-    const tokenHeader = cookieToken
-      ? cookieToken.toLowerCase().startsWith("bearer ")
-        ? cookieToken
-        : `Bearer ${cookieToken}`
-      : "";
     const commonInit: RequestInit = {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        ...(tokenHeader ? { Authorization: tokenHeader } : {}),
         ...(lang ? { "Accept-Language": lang } : {}),
-        Authorization: FIXED_TOKEN ?? "",
       },
       next: { tags: ["gallery"] },
     };
