@@ -164,9 +164,6 @@ nano .env.production
 Add the following content (update with your actual values):
 
 ```env
-AUTH_IDENTIFIER=admin@example.com
-AUTH_PASS=YOUR_STRONG_PASSWORD
-JWT_SECRET=YOUR_SUPER_SECRET_KEY
 NEXT_PUBLIC_BASE_API=https://api.darulquranfoundation.org/api/v1
 NEXT_PUBLIC_APP_URL=https://darulquranfoundation.org
 NODE_ENV=production

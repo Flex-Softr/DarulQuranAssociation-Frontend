@@ -69,4 +69,5 @@ logs
 *.tmp
 *.temp
 .cache/
+.commandcode/
 

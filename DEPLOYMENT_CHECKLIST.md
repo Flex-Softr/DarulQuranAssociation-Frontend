@@ -38,9 +38,6 @@ Use this checklist to ensure all steps are completed during deployment.
 - [ ] Repository cloned or files uploaded
 - [ ] Dependencies installed (`npm install --production`)
 - [ ] `.env.production` file created with correct values:
-  - [ ] `AUTH_IDENTIFIER` set
-  - [ ] `AUTH_PASS` set (strong password)
-  - [ ] `JWT_SECRET` set (long random string)
   - [ ] `NEXT_PUBLIC_BASE_API` set to production API URL
   - [ ] `NEXT_PUBLIC_APP_URL` set to `https://darulquranfoundation.org`
   - [ ] `NODE_ENV` set to `production`
