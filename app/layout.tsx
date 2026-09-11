@@ -6,15 +6,15 @@ import SiteFrame from '../components/layout/SiteFrame';
 import { AppToaster } from '../components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'DarulQuran Foundation',
-  description: 'DarulQuran Foundation is a non-profit organization that provides education and training to children and adults in the Islamic faith.',
-  keywords: ['DarulQuran Foundation', 'DarulQuran', 'Foundation', 'Islam', 'Education', 'Training', 'Children', 'Adults', 'Quran', 'Hadith', 'Islamic', 'Islamic Education', 'Islamic Training', 'Islamic Children', 'Islamic Adults', 'Islamic Quran', 'Islamic Hadith'],
-  authors: [{ name: 'DarulQuran Foundation', url: 'https://darulquranfoundation.org' }],
-  creator: 'DarulQuran Foundation',
-  publisher: 'DarulQuran Foundation',
+  title: 'DarulQuran Welfare Association',
+  description: 'DarulQuran Welfare Association is a non-profit organization dedicated to education, da\'wah, and human welfare.',
+  keywords: ['DarulQuran Welfare Association', 'DarulQuran', 'Welfare Association', 'Islam', 'Education', 'Training', 'Children', 'Adults', 'Quran', 'Hadith', 'Islamic', 'Islamic Education', 'Islamic Training', 'Human Welfare'],
+  authors: [{ name: 'DarulQuran Welfare Association', url: 'https://darulquranfoundation.org' }],
+  creator: 'DarulQuran Welfare Association',
+  publisher: 'DarulQuran Welfare Association',
   openGraph: {
-    title: 'DarulQuran Foundation',
-    description: 'DarulQuran Foundation is a non-profit organization that provides education and training to children and adults in the Islamic faith.',
+    title: 'DarulQuran Welfare Association',
+    description: 'DarulQuran Welfare Association is a non-profit organization dedicated to education, da\'wah, and human welfare.',
   },
 };
 
