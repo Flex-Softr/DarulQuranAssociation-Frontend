@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import {
   Form,
@@ -22,10 +22,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { loginSchema } from "../loginValidation";
 import { loginUser } from "@/services/AuthService";
-import { getClientToken, setClientToken } from "../../lib/tokenUtils";
+import { getClientToken, setClientToken, refreshAccessToken } from "../../lib/tokenUtils";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useI18n } from "../../components/i18n/LanguageProvider";
+
+/**
+ * Only allow same-site relative paths ("/dashboard"), never "//evil.com" or "/\\evil.com"
+ */
+const isSafeRedirectPath = (value: string | null): value is string =>
+  !!value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
 
 interface LoginFormProps {
   isLogin: boolean;
@@ -36,6 +42,30 @@ const LoginForm: React.FC<LoginFormProps> = ({ isLogin }) => {
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const { t } = useI18n();
+
+  // If the access token expired but the refresh cookie is still valid, sign in silently
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const token = await refreshAccessToken();
+      if (!token || cancelled) return;
+      let role: string | undefined;
+      try {
+        role = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))?.role;
+      } catch {}
+      const redirectPathParam = searchParams.get("redirectPath") ?? searchParams.get("next");
+      const target = isSafeRedirectPath(redirectPathParam)
+        ? redirectPathParam
+        : role === "admin" || role === "editor"
+          ? "/dashboard"
+          : "/profile";
+      router.replace(target as Route);
+      router.refresh();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router, searchParams]);
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -90,7 +120,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ isLogin }) => {
 
         // Honor explicit redirect param; otherwise role-based default
         const targetPathString =
-          redirectPathParam && redirectPathParam.startsWith("/")
+          isSafeRedirectPath(redirectPathParam)
             ? redirectPathParam
             : role === "admin" || role === "editor"
               ? "/dashboard"

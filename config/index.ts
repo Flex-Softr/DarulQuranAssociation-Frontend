@@ -54,10 +54,10 @@ interface Config {
       timeout: parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "30000"),
     },
     app: {
-      name: process.env.NEXT_PUBLIC_APP_NAME || "ResearchUstad",
+      name: process.env.NEXT_PUBLIC_APP_NAME || "DarulQuran Welfare Association",
       version: process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0",
       environment: process.env.NODE_ENV || "development",
-      url: process.env.NEXT_PUBLIC_APP_URL || "https://api.darulquranfoundation.org",
+      url: process.env.NEXT_PUBLIC_APP_URL || "https://darulquranwelfareassociation.org",
     },
     auth: {
       tokenKey: "accessToken",
@@ -73,7 +73,7 @@ interface Config {
     },
     email: {
       service: process.env.EMAIL_SERVICE || "gmail",
-      from: process.env.EMAIL_FROM || "noreply@researchustad.com",
+      from: process.env.EMAIL_FROM || "",
     },
     upload: {
       maxSize: parseInt(process.env.NEXT_PUBLIC_MAX_UPLOAD_SIZE || "5242880"), // 5MB

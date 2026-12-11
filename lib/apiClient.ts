@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { config } from '../config';
-import { getClientToken } from './tokenUtils';
+import { getClientToken, refreshAccessToken } from './tokenUtils';
 
 const apiClient = axios.create({
   baseURL: config.api.baseUrl,
@@ -40,7 +40,24 @@ apiClient.interceptors.request.use((request) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    // Access token expired: try one silent refresh, then replay the request
+    const original = error.config as (typeof error.config & { _retried?: boolean }) | undefined;
+    if (
+      error.response?.status === 401 &&
+      original &&
+      !original._retried &&
+      !String(original.url || '').includes('/auth/')
+    ) {
+      original._retried = true;
+      const token = await refreshAccessToken();
+      if (token) {
+        original.headers = original.headers ?? {};
+        original.headers.Authorization = `Bearer ${token}`;
+        return apiClient(original);
+      }
+    }
+
     if (error.response) {
       const message = error.response.data?.message ?? error.message;
       return Promise.reject(new Error(message));

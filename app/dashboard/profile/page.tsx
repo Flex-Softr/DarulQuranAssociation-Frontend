@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import PasswordForms from '../../../components/profile/PasswordForms';
-import { updateUser, User } from '../../../services/Users';
+import { User } from '../../../services/Users';
+import { updateMe } from '../../../services/Users/me';
 import { getCurrentUserProfile } from '../../../services/Users/me';
 import { toast } from 'sonner';
 
@@ -68,7 +69,8 @@ export default function AdminProfile(): React.ReactElement {
     //  console.log(updateData);
     //  console.log(user._id);
     //  console.log(user);
-      const response = await updateUser(user.id as any, updateData);
+      // Use the self-service endpoint (PUT /users/:id is admin-only)
+      const response = await updateMe(updateData);
       
       if (response.success) {
         toast.success(response.message || 'Profile updated successfully');

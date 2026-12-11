@@ -91,12 +91,18 @@ export default function AdminUsersNew(): React.ReactElement {
             <input
               type="password"
               required
+              minLength={8}
+              pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+              title="At least 8 characters with an uppercase letter, a lowercase letter and a number"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               className="w-full rounded-lg border px-3 py-2"
               placeholder="••••••••"
               disabled={submitting}
             />
+            <p className="mt-1 text-xs text-gray-500">
+              At least 8 characters, with uppercase, lowercase and a number.
+            </p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Role</label>

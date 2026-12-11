@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Button from '../../components/ui/Button';
-import { removeClientToken } from '../../lib/tokenUtils';
+import { removeClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { useI18n } from '../../components/i18n/LanguageProvider';
@@ -42,7 +42,7 @@ export default function AdminHeader({ user }: AdminHeaderProps): React.ReactElem
   const handleLogout = async () => {
     setOpen(false);
     try {
-      await fetch('/api/logout', { method: 'POST' });
+      await logoutRequest();
     } catch (error) {
       console.error('Logout request failed', error);
     } finally {

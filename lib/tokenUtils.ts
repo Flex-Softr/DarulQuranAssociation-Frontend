@@ -1,5 +1,6 @@
 // Client-side token utilities
 import { jwtDecode } from "jwt-decode";
+import { config } from "../config";
 
 const TOKEN_COOKIE = "accessToken";
 // Token expiration time: 2 hours (7200 seconds)
@@ -220,14 +221,70 @@ export const getTokenRemainingTime = (): number => {
   }
 };
 
-// Global variable to store the token monitoring interval
-let tokenMonitorInterval: NodeJS.Timeout | null = null;
-let tokenExpiryTimeout: NodeJS.Timeout | null = null;
+/**
+ * Ask the backend for a new access token using the httpOnly refresh-token cookie.
+ * Concurrent callers share one request. Returns the new token or null.
+ */
+let refreshInFlight: Promise<string | null> | null = null;
+
+export const refreshAccessToken = (): Promise<string | null> => {
+  if (!isBrowser()) return Promise.resolve(null);
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${config.api.baseUrl}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const token: string | undefined = json?.data?.accessToken;
+      if (!token) return null;
+      setClientToken(token);
+      return token;
+    } catch {
+      return null;
+    } finally {
+      setTimeout(() => {
+        refreshInFlight = null;
+      }, 0);
+    }
+  })();
+
+  return refreshInFlight;
+};
 
 /**
- * Start monitoring token validity
- * Checks token every 10 seconds and logs out if invalid
- * Also sets up automatic logout after 2 hours
+ * Tell the backend to revoke the refresh token, then clear the local access token.
+ */
+export const logoutRequest = async (): Promise<void> => {
+  if (!isBrowser()) return;
+  const token = getClientToken();
+  try {
+    await fetch(`${config.api.baseUrl}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+  } catch {
+    // ignore network errors: the local token is removed anyway
+  } finally {
+    removeClientToken();
+  }
+};
+
+// Refresh the access token when less than this much time is left
+const REFRESH_BEFORE_EXPIRY_MS = 2 * 60 * 1000;
+
+// Global variable to store the token monitoring interval
+let tokenMonitorInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Start monitoring token validity.
+ * Shortly before the access token expires it is refreshed silently;
+ * only if the refresh fails is the user logged out.
  * @param onLogout - Callback function to execute on logout
  */
 export const startTokenMonitoring = (onLogout: () => void) => {
@@ -235,35 +292,27 @@ export const startTokenMonitoring = (onLogout: () => void) => {
     return;
   }
 
-  // Clear any existing monitoring
   stopTokenMonitoring();
 
-  // Check token validity every 10 seconds
-  tokenMonitorInterval = setInterval(() => {
-    if (!isClientTokenValid()) {
-      console.log("Token is invalid, logging out...");
+  let refreshing = false;
+  const check = async () => {
+    if (refreshing) return;
+    const remaining = getTokenRemainingTime();
+    if (remaining > REFRESH_BEFORE_EXPIRY_MS) return;
+
+    refreshing = true;
+    const newToken = await refreshAccessToken();
+    refreshing = false;
+
+    if (!newToken && !isClientTokenValid()) {
       stopTokenMonitoring();
       removeClientToken();
       onLogout();
     }
-  }, TOKEN_CHECK_INTERVAL);
+  };
 
-  // Set up automatic logout after 2 hours
-  const remainingTime = getTokenRemainingTime();
-  if (remainingTime > 0) {
-    tokenExpiryTimeout = setTimeout(() => {
-      console.log("Token expired after 2 hours, logging out...");
-      stopTokenMonitoring();
-      removeClientToken();
-      onLogout();
-    }, remainingTime);
-  } else {
-    // Token already expired, logout immediately
-    console.log("Token already expired, logging out...");
-    stopTokenMonitoring();
-    removeClientToken();
-    onLogout();
-  }
+  tokenMonitorInterval = setInterval(check, TOKEN_CHECK_INTERVAL);
+  void check();
 };
 
 /**
@@ -273,9 +322,5 @@ export const stopTokenMonitoring = () => {
   if (tokenMonitorInterval) {
     clearInterval(tokenMonitorInterval);
     tokenMonitorInterval = null;
-  }
-  if (tokenExpiryTimeout) {
-    clearTimeout(tokenExpiryTimeout);
-    tokenExpiryTimeout = null;
   }
 };

@@ -17,7 +17,8 @@ export interface MemberApplication {
   paymentMethod: 'online' | 'bank_transfer' | 'bank_deposit';
   transactionId?: string;
   tran_id?: string;
-  paymentDocument?: string; // File path/URL
+  paymentDocument?: string; // File path/URL (legacy)
+  paymentDocumentUrl?: string; // URL stored by the backend
   paymentStatus: 'pending' | 'completed' | 'pending_verification' | 'failed';
   applicationStatus: 'pending_approval' | 'approved' | 'rejected';
   sslcommerzValId?: string;
@@ -148,61 +149,6 @@ export interface InitiateMemberPaymentResponse {
   success: boolean;
   gatewayUrl?: string;
   message?: string;
-}
-
-export async function initiateMemberPayment(
-  payload: InitiateMemberPaymentPayload
-): Promise<InitiateMemberPaymentResponse> {
-  try {
-    const token = getClientToken();
-    
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const response = await fetch(`${config.api.baseUrl}/members/initiate-payment`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return {
-        success: false,
-        message: data.message || 'Failed to initiate payment',
-      };
-    }
-
-    // Try different response shapes
-    const gatewayUrl =
-      data?.GatewayPageURL ??
-      data?.data?.GatewayPageURL ??
-      data?.gatewayUrl ??
-      data?.data?.gatewayUrl;
-
-    if (gatewayUrl) {
-      return { success: true, gatewayUrl };
-    }
-
-    return {
-      success: false,
-      message: data.message || 'Gateway URL not received',
-    };
-  } catch (error) {
-    console.error('Error initiating member payment:', error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Failed to initiate payment',
-    };
-  }
 }
 
 /**
