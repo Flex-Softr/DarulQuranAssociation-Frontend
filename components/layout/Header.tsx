@@ -11,7 +11,7 @@ import Image from 'next/image';
 import { Route } from 'next';
 import { useI18n } from '../../components/i18n/LanguageProvider';
 import type { Lang } from '../../components/i18n/LanguageProvider';
-import { getClientToken, removeClientToken } from '../../lib/tokenUtils';
+import { getClientToken, removeClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatFoundationName } from '../../lib/formatFoundationName';
@@ -73,7 +73,7 @@ export default function Header(): React.ReactElement {
   const handleLogout = async () => {
     setUserMenuOpen(false);
     try {
-      await fetch('/api/logout', { method: 'POST' });
+      await logoutRequest();
     } catch {
       // ignore
     } finally {

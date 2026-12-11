@@ -5,12 +5,13 @@ import type { Route } from 'next';
 import { useMemo, useState } from 'react';
 import { useI18n } from '../../components/i18n/LanguageProvider';
 
-type Props = { collapsed?: boolean; onToggle?: () => void };
+type Props = { collapsed?: boolean; onToggle?: () => void; role?: string };
 
 type NavItem = {
   href: Route;
   label: string;
   icon: React.ReactElement;
+  adminOnly?: boolean;
 };
 
 const buildIcon = (path: string) => (
@@ -19,7 +20,7 @@ const buildIcon = (path: string) => (
   </svg>
 );
 
-export default function Sidebar({ collapsed = false, onToggle }: Props) {
+export default function Sidebar({ collapsed = false, onToggle, role }: Props) {
   const { t } = useI18n();
   const [isCollapsed, setIsCollapsed] = useState(collapsed);
 
@@ -47,6 +48,7 @@ export default function Sidebar({ collapsed = false, onToggle }: Props) {
       },
       {
         href: '/dashboard/donations' as Route,
+        adminOnly: true,
         label: t('donations') || 'Donations',
         icon: buildIcon('M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z'),
       },
@@ -76,28 +78,37 @@ export default function Sidebar({ collapsed = false, onToggle }: Props) {
         icon: buildIcon('M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'),
       },
       {
+        href: '/dashboard/contact-messages' as Route,
+        label: t('contactMessages'),
+        icon: buildIcon('M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z'),
+      },
+      {
         href: '/dashboard/users' as Route,
+        adminOnly: true,
         label: t('users'),
         icon: buildIcon('M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'),
       },
      
       {
         href: '/dashboard/volunteers' as Route,
+        adminOnly: true,
         label: t('volunteerApplications'),
         icon: buildIcon('M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'),
       },
       {
         href: '/dashboard/members' as Route,
+        adminOnly: true,
         label: t('memberApplications'),
         icon: buildIcon('M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z'),
       },
       {
         href: '/dashboard/admin-users/new' as Route,
+        adminOnly: true,
         label: t('createAdmin'),
         icon: buildIcon('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),
       },
-    ],
-    [t]
+    ].filter((item) => role === 'admin' || !item.adminOnly),
+    [t, role]
   );
 
   return (

@@ -21,9 +21,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const role = typeof user.role === 'string' ? user.role : 'user';
 
+  if (role !== 'admin' && role !== 'editor') {
+    redirect('/profile');
+  }
+
   return (
     <div className="min-h-screen grid grid-cols-[auto_1fr]">
-      <Sidebar />
+      <Sidebar role={role} />
       <div className="bg-gray-50 min-h-screen flex flex-col">
         <AdminHeader user={{ identifier, role }} />
         <ConfirmDialogProvider>

@@ -5,27 +5,7 @@ import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { FieldValues } from "react-hook-form";
 import { api } from "../../config";
-import { JWTPayload } from "jose";
-
-export const registerUser = async (data: unknown) => {
-  const token = (await cookies()).get("accessToken")?.value;
-  if (!token) {
-    throw new Error("Access token not found");
-  }
-  try {
-    const res = await fetch(`${api.baseUrl}/users/create-ResearchMembars`, {
-      method: "POST",
-      headers: {
-        Authorization: token,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  } catch (error) {
-    return Promise.reject(error);
-  }
-};
+import { JWTPayload, jwtVerify } from "jose";
 
 export async function loginUser(data: FieldValues) {
   try {
@@ -56,34 +36,44 @@ export async function loginUser(data: FieldValues) {
   }
 }
 
+/**
+ * Read the current user from the accessToken cookie.
+ * If JWT_ACCESS_SECRET (same value as the backend) is set on the frontend server,
+ * the signature is verified; otherwise the token is only decoded (the backend still
+ * verifies every API call, so this only affects which pages are shown).
+ */
 export const getCurrentUser = async () => {
   try {
     const accessToken = (await cookies()).get("accessToken")?.value;
-
     if (!accessToken) {
       return null;
     }
 
-    const decodedData = await jwtDecode(accessToken);
+    const secret = process.env.JWT_ACCESS_SECRET;
+    if (secret) {
+      try {
+        const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(secret), {
+          algorithms: ["HS256"],
+        });
+        return payload as JWTPayload;
+      } catch {
+        return null;
+      }
+    }
 
+    const decodedData = jwtDecode<JWTPayload>(accessToken);
     if (!decodedData || typeof decodedData !== "object") {
       return null;
     }
 
     const currentTime = Math.floor(Date.now() / 1000);
     if (decodedData.exp && decodedData.exp < currentTime) {
-      (await cookies()).delete("accessToken");
       return null;
     }
 
-    return decodedData as JWTPayload;
+    return decodedData;
   } catch (error) {
     console.error("Error decoding token:", error);
-    try {
-      (await cookies()).delete("accessToken");
-    } catch (e) {
-      console.error("Error removing invalid token:", e);
-    }
     return null;
   }
 };
@@ -93,21 +83,3 @@ export const logout = async () => {
   // @ts-expect-error - revalidateTag type definition issue in Next.js 16
   revalidateTag("loginuser");
 };
-
-export const getNewToken = async () => {
-  try {
-    const res = await fetch(`${api.baseUrl}/auth/refresh-token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: (await cookies()).get("__next_hmr_refresh_hash__")!
-          .value,
-      },
-    });
-
-    return res.json();
-  } catch (error) {
-    return Promise.reject(error);
-  }
-};
-

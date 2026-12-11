@@ -6,7 +6,7 @@ import {
   startTokenMonitoring, 
   stopTokenMonitoring, 
   getClientToken,
-  removeClientToken 
+  logoutRequest,
 } from '../lib/tokenUtils';
 
 /**
@@ -26,13 +26,9 @@ export const useTokenMonitor = () => {
 
     const handleLogout = async () => {
       try {
-        // Call logout API if available
-        await fetch('/api/logout', { method: 'POST' });
-      } catch (error) {
-        console.error('Logout request failed', error);
+        // Revoke the refresh token on the backend and remove the local token
+        await logoutRequest();
       } finally {
-        // Remove token (this will dispatch auth-change event)
-        removeClientToken();
         
         // Dispatch additional auth-change event to ensure all components are notified
         if (typeof window !== 'undefined') {

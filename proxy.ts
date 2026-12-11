@@ -10,10 +10,18 @@ const publicRoutes = [
   "/blog",
   "/events",
   "/courses",
-  "/test-auth",
   "/api",
   "/payment",
   "/donation",
+];
+
+// Dashboard sections only admins may open (their backend APIs are admin-only)
+const adminOnlyDashboardRoutes = [
+  "/dashboard/users",
+  "/dashboard/admin-users",
+  "/dashboard/donations",
+  "/dashboard/members",
+  "/dashboard/volunteers",
 ];
 
 // Protected routes that require authentication
@@ -75,6 +83,10 @@ export async function proxy(request: NextRequest) {
     if (pathname.startsWith('/dashboard')) {
       if (role !== 'admin' && role !== 'editor') {
         return NextResponse.redirect(new URL('/profile', request.url));
+      }
+      // Sections whose API is admin-only
+      if (role !== 'admin' && adminOnlyDashboardRoutes.some((r) => pathname === r || pathname.startsWith(`${r}/`))) {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
       }
     }
 

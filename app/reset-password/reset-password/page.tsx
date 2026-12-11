@@ -46,7 +46,8 @@ function ResetPasswordContent(): React.ReactElement {
 			});
 			const data = await res.json().catch(() => ({}));
 			if (!res.ok || data?.success === false) {
-				throw new Error(data?.message || 'Failed to reset password');
+				const detail = Array.isArray(data?.details) && data.details[0]?.message;
+				throw new Error(detail || data?.message || 'Failed to reset password');
 			}
 			setMessage('Password reset successful. Redirecting to login...');
 			setTimeout(() => {

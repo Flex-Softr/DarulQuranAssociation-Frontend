@@ -13,6 +13,8 @@ import {
 import { toast } from 'sonner';
 import { getImageUrl } from '../../../lib/imageUtils';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { config } from '../../../config';
+import { getClientToken } from '../../../lib/tokenUtils';
 
 interface PaginationInfo {
 	currentPage: number;
@@ -30,6 +32,36 @@ interface DetailField {
 interface DetailSection {
 	title: string;
 	fields: DetailField[];
+}
+
+/**
+ * Payment documents are private: fetch them with the admin token and open as a blob.
+ * Older documents stored under /uploads are still opened directly.
+ */
+async function openPaymentDocument(url: string) {
+	if (!url.includes('/members/documents/')) {
+		window.open(getImageUrl(url), '_blank', 'noopener,noreferrer');
+		return;
+	}
+	const win = window.open('', '_blank');
+	try {
+		const filename = url.split('/').pop() || '';
+		const res = await fetch(`${config.api.baseUrl}/members/documents/${encodeURIComponent(filename)}`, {
+			headers: { Authorization: `Bearer ${getClientToken() || ''}` },
+		});
+		if (!res.ok) throw new Error('Failed to load document');
+		const blob = await res.blob();
+		const objectUrl = URL.createObjectURL(blob);
+		if (win) {
+			win.location.href = objectUrl;
+		} else {
+			window.open(objectUrl, '_blank', 'noopener,noreferrer');
+		}
+		setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+	} catch (e) {
+		win?.close();
+		toast.error(e instanceof Error ? e.message : 'Failed to load document');
+	}
 }
 
 export default function MembersPage(): React.ReactElement {
@@ -246,7 +278,8 @@ export default function MembersPage(): React.ReactElement {
 		];
 
 		// Add payment document section if available
-		if (application.paymentDocument) {
+		const paymentDocUrl = application.paymentDocumentUrl || application.paymentDocument;
+		if (paymentDocUrl) {
 			sections.push({
 				title: t('paymentDocument'),
 				fields: [
@@ -254,14 +287,13 @@ export default function MembersPage(): React.ReactElement {
 						label: t('document'),
 						content: (
 							<div className="flex items-center gap-3">
-								<a
-									href={getImageUrl(application.paymentDocument!)}
-									target="_blank"
-									rel="noreferrer"
+								<button
+									type="button"
+									onClick={() => openPaymentDocument(paymentDocUrl)}
 									className="text-sm font-medium text-emerald-600 hover:underline"
 								>
 									{t('viewPaymentDocument')}
-								</a>
+								</button>
 							</div>
 						),
 					},

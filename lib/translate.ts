@@ -246,19 +246,20 @@ type ProxyConfig = {
   buildUrl: (targetUrl: string) => string;
 };
 
-// Try multiple CORS proxies in case one fails (each proxy has different URL requirements)
+// Translation requests go through our own Next.js route (/api/translate), which calls
+// Google Translate server-side. Third-party public CORS proxies are no longer used.
 const PROXIES: ProxyConfig[] = [
   {
-    name: 'allorigins',
-    buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
-  },
-  {
-    name: 'corsproxy',
-    buildUrl: (target) => `https://corsproxy.io/?${target}`,
-  },
-  {
-    name: 'codetabs',
-    buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+    name: 'self',
+    buildUrl: (target) => {
+      const u = new URL(target);
+      const qs = new URLSearchParams({
+        sl: u.searchParams.get('sl') || 'auto',
+        tl: u.searchParams.get('tl') || 'en',
+        q: u.searchParams.get('q') || '',
+      });
+      return `/api/translate?${qs.toString()}`;
+    },
   },
 ];
 

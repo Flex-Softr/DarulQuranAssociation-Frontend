@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { ChangePassword } from '../../services/ChangePassword';
-import { app } from '../../config';
-import { getClientToken, removeClientToken } from '../../lib/tokenUtils';
+import { api } from '../../config';
+import { getClientToken, removeClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { useI18n } from '../../components/i18n/LanguageProvider';
@@ -48,7 +48,7 @@ export default function PasswordForms({ mode }: { mode: Mode }): React.ReactElem
 			} else {
 				setMessage(t('passwordUpdated'));
 				try {
-					await fetch('/api/logout', { method: 'POST' });
+					await logoutRequest();
 				} catch {}
 				removeClientToken();
 				try {
@@ -76,7 +76,7 @@ export default function PasswordForms({ mode }: { mode: Mode }): React.ReactElem
 				typeof window !== 'undefined'
 					? (process.env.NEXT_PUBLIC_APP_URL || window.location.origin)
 					: process.env.NEXT_PUBLIC_APP_URL;
-			await fetch(`${app.url}/auth/forgot-password`, {
+			await fetch(`${api.baseUrl}/auth/forgot-password`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
