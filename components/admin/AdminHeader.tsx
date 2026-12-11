@@ -69,19 +69,19 @@ export default function AdminHeader({ user }: AdminHeaderProps): React.ReactElem
               aria-haspopup="listbox"
               aria-expanded={langOpen}
             >
-              <span>{t(lang === 'bn' ? 'bengali' : lang === 'en' ? 'english' : 'arabic')}</span>
+              <span lang={lang}>{LANGUAGE_NAMES[lang]}</span>
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clipRule="evenodd"/></svg>
             </button>
             {langOpen && (
               <ul className="absolute right-0 mt-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50" role="listbox">
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('bn'); setLangOpen(false); }}>{t('bengali')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('bn'); setLangOpen(false); }}><span lang="bn" dir="ltr">{LANGUAGE_NAMES.bn}</span></button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('en'); setLangOpen(false); }}>{t('english')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('en'); setLangOpen(false); }}><span lang="en" dir="ltr">{LANGUAGE_NAMES.en}</span></button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('ar'); setLangOpen(false); }}>{t('arabic')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('ar'); setLangOpen(false); }}><span lang="ar" dir="rtl">{LANGUAGE_NAMES.ar}</span></button>
                 </li>
               </ul>
             )}

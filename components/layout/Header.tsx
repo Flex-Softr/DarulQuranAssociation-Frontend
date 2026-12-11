@@ -9,7 +9,7 @@ import Container from '../../components/layout/Container';
 import logo from '../../public/img/logo-foundation.png';
 import Image from 'next/image';
 import { Route } from 'next';
-import { useI18n } from '../../components/i18n/LanguageProvider';
+import { useI18n, LANGUAGE_NAMES } from '../../components/i18n/LanguageProvider';
 import type { Lang } from '../../components/i18n/LanguageProvider';
 import { getClientToken, removeClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
@@ -141,19 +141,19 @@ export default function Header(): React.ReactElement {
               aria-haspopup="listbox"
               aria-expanded={langOpen}
             >
-              <span>{t(lang === 'bn' ? 'bengali' : lang === 'en' ? 'english' : 'arabic')}</span>
+              <span lang={lang}>{LANGUAGE_NAMES[lang]}</span>
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clipRule="evenodd"/></svg>
             </button>
             {langOpen && (
               <ul className="absolute right-0 mt-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50 text-md" role="listbox">
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{t('bengali')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}><span lang="bn" dir="ltr">{LANGUAGE_NAMES.bn}</span></button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{t('english')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}><span lang="en" dir="ltr">{LANGUAGE_NAMES.en}</span></button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{t('arabic')}</button>
+                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}><span lang="ar" dir="rtl">{LANGUAGE_NAMES.ar}</span></button>
                 </li>
               </ul>
             )}
@@ -230,14 +230,14 @@ export default function Header(): React.ReactElement {
             <div className="mt-4 flex items-center gap-2">
               <div className="relative">
                 <button onClick={()=>setLangOpen((v)=>!v)} className="px-3 py-1.5 text-sm rounded border border-gray-300 inline-flex items-center gap-2">
-                  <span>{t(lang === 'bn' ? 'bengali' : lang === 'en' ? 'english' : 'arabic')}</span>
+                  <span lang={lang}>{LANGUAGE_NAMES[lang]}</span>
                   <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-4.24-4.24z"/></svg>
                 </button>
                 {langOpen && (
                   <ul className="absolute left-0 bottom-full mb-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50 text-xl">
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{t('bengali')}</button></li>
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{t('english')}</button></li>
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{t('arabic')}</button></li>
+                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}><span lang="bn" dir="ltr">{LANGUAGE_NAMES.bn}</span></button></li>
+                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}><span lang="en" dir="ltr">{LANGUAGE_NAMES.en}</span></button></li>
+                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}><span lang="ar" dir="rtl">{LANGUAGE_NAMES.ar}</span></button></li>
                   </ul>
                 )}
               </div>
