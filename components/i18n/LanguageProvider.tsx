@@ -3,6 +3,15 @@
 import * as React from 'react';
 
 export type Lang = 'bn' | 'en' | 'ar';
+
+// Language names shown in the language switcher. These are endonyms: each
+// language is always written in its own script, whatever the active locale,
+// so users can always find their language after switching.
+export const LANGUAGE_NAMES: Record<Lang, string> = {
+  bn: 'বাংলা',
+  en: 'English',
+  ar: 'العربية',
+};
 type TranslateFunction = (key: keyof typeof DICT, overrideLang?: Lang) => string;
 
 type Dictionary = Record<string, Record<Lang, string>>;
