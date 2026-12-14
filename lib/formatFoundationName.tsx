@@ -4,7 +4,7 @@ import React from 'react';
  * Formats foundation / welfare association name with a balanced line break:
  * - Bengali: 'দারুল কুরআন' <br /> 'ওয়েলফেয়ার এসোসিয়েশন'
  * - English: 'Darul Quran' <br /> 'Welfare Association'
- * - Arabic: 'دار القرآن' <br /> 'الجمعية الخيرية'
+ * - Arabic: 'جمعية دار القرآن' <br /> 'الخيرية'  (full name: جمعية دار القرآن الخيرية)
  */
 export function formatFoundationName(text: string): React.ReactNode {
   if (!text) return text;
@@ -41,12 +41,12 @@ export function formatFoundationName(text: string): React.ReactNode {
     );
   }
 
-  // Arabic split: 'دار القرآن' and 'الجمعية الخيرية'
+  // Arabic: the official name is 'جمعية دار القرآن الخيرية'
   if (text.includes('دار القرآن')) {
     if (text.includes('جمعية') || text.includes('الخيرية')) {
       return (
         <>
-          دار القرآن <br /> الجمعية الخيرية
+          جمعية دار القرآن <br /> الخيرية
         </>
       );
     }
