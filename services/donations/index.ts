@@ -36,6 +36,8 @@ export async function getMyDonations(): Promise<{
 
 import apiClient from '@/lib/apiClient';
 
+export type DonationStatus = 'pending' | 'completed' | 'failed';
+
 export interface Donation {
   id?: string;
   tran_id?: string;
@@ -44,7 +46,7 @@ export interface Donation {
   purpose: string;
   contact: string;
   amount: number;
-  status?: 'pending' | 'completed' | 'failed';
+  status?: DonationStatus;
   transactionId?: string;
   gatewayData?: Record<string, unknown>;
   gateway?: 'sslcommerz' | 'paystation';
@@ -74,7 +76,9 @@ export interface DonationResponse<T = Donation | Donation[]> {
     total: number;
     limit: number;
   };
+  /** Completed donations only */
   totalDonationAmount?: number;
+  statusCounts?: Record<DonationStatus | 'all', number>;
 }
 
 export interface GetAllDonationsParams {
@@ -83,6 +87,10 @@ export interface GetAllDonationsParams {
   tran_id?: string;
   purpose?: string;
   contact?: string;
+  /** Part of the donor's name, contact or transaction ID */
+  search?: string;
+  /** The API returns completed donations when this is left out */
+  status?: DonationStatus | 'all';
   startDate?: string;
   endDate?: string;
 }
@@ -99,22 +107,17 @@ export const createDonation = async (donationData: DonationInput): Promise<Donat
   return unwrap<Donation>(data);
 };
 
-export const getAllDonations = async (params?: GetAllDonationsParams): Promise<DonationResponse<Donation[]>> => {
-  const queryParams = new URLSearchParams();
-  
-  if (params?.page) queryParams.append('page', params.page.toString());
-  if (params?.limit) queryParams.append('limit', params.limit.toString());
-  if (params?.tran_id) queryParams.append('tran_id', params.tran_id);
-  if (params?.purpose) queryParams.append('purpose', params.purpose);
-  if (params?.contact) queryParams.append('contact', params.contact);
-  if (params?.startDate) queryParams.append('startDate', params.startDate);
-  if (params?.endDate) queryParams.append('endDate', params.endDate);
-  
-  const queryString = queryParams.toString();
-  const url = queryString ? `/donations?${queryString}` : '/donations';
-  
-  const { data } = await apiClient.get(url);
+export const getAllDonations = async (params: GetAllDonationsParams = {}): Promise<DonationResponse<Donation[]>> => {
+  const { data } = await apiClient.get('/donations', { params });
   return unwrap<Donation[]>(data);
+};
+
+/** Donations matching a search, on APIs with and without the `search` and `status` parameters. */
+export const searchDonations = async ({ search, ...params }: GetAllDonationsParams): Promise<DonationResponse<Donation[]>> => {
+  const response = await getAllDonations({ ...params, search });
+  if (!search || response.statusCounts) return response;
+  // An API without statusCounts ignored the search; it only matches a full transaction ID or contact
+  return getAllDonations({ ...params, ...(/^[a-f0-9]{24}$/i.test(search) ? { tran_id: search.toLowerCase() } : { contact: search }) });
 };
 
 export const getDonationById = async (id: string): Promise<DonationResponse<Donation>> => {

@@ -1,477 +1,228 @@
 'use client';
 
-import React from 'react';
-import { useEffect, useState, useCallback, Fragment } from 'react';
-import Button from '../../../components/ui/Button';
-import { Donation, getAllDonations } from '../../../services/donations';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download } from 'lucide-react';
 import { toast } from 'sonner';
-import { useI18n } from '../../../components/i18n/LanguageProvider';
+import DonationDetails, { DonationStatusChips } from '../../../components/admin/donations/DonationDetails';
+import { exportDonations } from '../../../components/admin/donations/exportDonations';
+import { DEFAULT_FILTERS, PAGE_SIZE, STATUS, asStatus, periods, toQuery } from '../../../components/admin/donations/filters';
+import { ListMessage, LoadFailed, Pager, SearchBox, StatusTabs, fieldClass } from '../../../components/admin/list';
+import { PageHeader, Panel, Skeleton, buttonClass } from '../../../components/admin/ui';
+import { useLoad } from '../../../hooks/useLoad';
+import { useUrlFilters } from '../../../hooks/useUrlFilters';
+import { formatFund, formatTaka, formatWhen } from '../../../lib/dashboardFormat';
+import { BUILT_IN_FUNDS } from '../../../lib/donationFunds';
+import { cn } from '../../../lib/utils';
+import { getAllDonationCategories } from '../../../services/donationCategories';
+import { searchDonations } from '../../../services/donations';
 
-export default function DonationsPage(): React.ReactElement {
-  const { t, lang } = useI18n();
-  const locale = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-SA' : 'en-US';
-  const [donations, setDonations] = useState<Donation[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [totalItems, setTotalItems] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalDonationAmount, setTotalDonationAmount] = useState(0);
-  
-  // Filter states - single search field for purpose, transaction ID, and contact
-  const [searchTerm, setSearchTerm] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  // Filters the list currently shows; only change on Search or Reset
-  const [applied, setApplied] = useState({ term: '', from: '', to: '' });
-  const [expandedRows, setExpandedRows] = useState<string[]>([]);
+/** Fund titles by slug, from the donation categories staff manage */
+const loadFunds = async () => {
+  const { data } = await getAllDonationCategories({ page: 1, limit: 100 });
+  return Object.fromEntries((data ?? []).filter((c) => c.slug).map((c) => [c.slug, c.title]));
+};
 
-  const loadDonations = async () => {
-    setLoading(true);
-    try {
-      const params: {
-        page: number;
-        limit: number;
-        tran_id?: string;
-        purpose?: string;
-        contact?: string;
-        startDate?: string;
-        endDate?: string;
-      } = {
-        page: currentPage,
-        limit: itemsPerPage,
-      };
+export default function DonationsPage() {
+  const [filters, setFilters] = useUrlFilters(DEFAULT_FILTERS);
+  const [selected, setSelected] = useState<string>();
+  const [customDates, setCustomDates] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
-      // Transaction IDs are 24 character hex strings; anything else is a phone or email
-      if (applied.term) {
-        if (/^[a-f0-9]{24}$/i.test(applied.term)) params.tran_id = applied.term.toLowerCase();
-        else params.contact = applied.term;
-      }
-      // Whole local days, so donations made on the end date are included
-      if (applied.from) params.startDate = new Date(`${applied.from}T00:00:00`).toISOString();
-      if (applied.to) params.endDate = new Date(`${applied.to}T23:59:59.999`).toISOString();
+  const page = Math.max(1, Math.floor(Number(filters.page)) || 1);
+  const status = asStatus(filters.status);
 
-      const response = await getAllDonations(params);
-      if (response.success && response.data) {
-        const data = Array.isArray(response.data) ? response.data : [response.data];
-        setDonations(data);
-        
-        // Update pagination info from API response
-        if (response.pagination) {
-          setTotalItems(response.pagination.total || 0);
-          setTotalPages(response.pagination.totalPages || 1);
-          setCurrentPage(response.pagination.page || 1);
-        }
-        
-        // Update total donation amount from API response
-        if (response.totalDonationAmount !== undefined) {
-          setTotalDonationAmount(response.totalDonationAmount);
-        }
-      } else {
-        toast.error(response.message ?? t('operationFailed'));
-        setDonations([]);
-        setTotalItems(0);
-        setTotalPages(1);
-        setTotalDonationAmount(0);
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('operationFailed');
-      toast.error(message);
-      setDonations([]);
-      setTotalItems(0);
-      setTotalPages(1);
-      setTotalDonationAmount(0);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data, loading, failed, reload } = useLoad(
+    useCallback(() => searchDonations({ ...toQuery(filters), page, limit: PAGE_SIZE }), [filters, page])
+  );
+  const titles = useLoad(loadFunds).data;
+  const funds = useMemo(() => titles ?? {}, [titles]);
 
-  // Load donations on mount and when pagination changes
+  const donations = data?.data ?? [];
+  const total = data?.pagination?.total ?? 0;
+  const counts = data?.statusCounts;
+  const donation = donations.find((d) => d.tran_id === selected);
+  const filtered = Boolean(filters.q || filters.fund || filters.from || filters.to || status !== 'all');
+
+  // A filter or an old link can point past the last page
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   useEffect(() => {
-    void loadDonations();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, itemsPerPage, applied]);
+    if (data && !loading && page > lastPage) setFilters({ page: String(lastPage) });
+  }, [data, loading, page, lastPage, setFilters]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setCurrentPage(1);
-    setApplied({ term: searchTerm.trim(), from: startDate, to: endDate });
+  const fundOptions = useMemo(() => {
+    const slugs = new Set([...Object.keys(funds), ...BUILT_IN_FUNDS, ...(filters.fund ? [filters.fund] : [])]);
+    return [...slugs].map((slug) => ({ slug, title: formatFund(slug, funds) })).sort((a, b) => a.title.localeCompare(b.title));
+  }, [funds, filters.fund]);
+
+  const ranges = useMemo(() => periods(), []);
+  const period = ranges.find((r) => r.from === filters.from && r.to === filters.to);
+  const showDates = customDates || !period;
+
+  const clearFilters = () => {
+    setCustomDates(false);
+    setFilters(DEFAULT_FILTERS);
   };
 
-  const handleReset = () => {
-    setSearchTerm('');
-    setStartDate('');
-    setEndDate('');
-    setCurrentPage(1);
-    setApplied({ term: '', from: '', to: '' });
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return t('notAvailable');
+  const runExport = async () => {
+    setExporting(true);
     try {
-      return new Date(dateString).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      const { exported, total: matching } = await exportDonations(toQuery(filters), funds);
+      if (!exported) toast.info('There are no donations to export.');
+      else if (exported < matching) toast.warning(`Exported the latest ${exported.toLocaleString('en-IN')} of ${matching.toLocaleString('en-IN')} donations. Choose a shorter period to get the rest.`);
+      else toast.success(`Exported ${exported.toLocaleString('en-IN')} ${exported === 1 ? 'donation' : 'donations'}.`);
     } catch {
-      return dateString;
+      toast.error('The export did not finish. Try again.');
+    } finally {
+      setExporting(false);
     }
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'BDT',
-      minimumFractionDigits: 2,
-    }).format(amount);
-  };
-
-  const getStatusBadge = (status?: string) => {
-    const statusLower = status?.toLowerCase() || 'completed';
-    return (
-      <span className="px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-        {statusLower === 'completed' ? t('completed') || 'Completed' : status || t('completed') || 'Completed'}
-      </span>
-    );
-  };
-
-  const toggleRowExpansion = (id: string) => {
-    setExpandedRows((prev) =>
-      prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
-    );
-  };
-
-  const isRowExpanded = (id: string) => expandedRows.includes(id);
-
-  const getDonationId = (donation: Donation, index: number): string => {
-    return donation.id || donation.transactionId || (donation as any).tran_id || `donation-${index}`;
-  };
-
-  const formatFieldValue = (value?: string | number | boolean | null) => {
-    if (value === undefined || value === null || value === '') {
-      return t('notAvailable') || 'N/A';
-    }
-    if (typeof value === 'boolean') {
-      return value ? t('yes') || 'Yes' : t('no') || 'No';
-    }
-    return value;
-  };
-
-  const renderDetailSections = (donation: Donation) => {
-    const sections = [
-      {
-        title: t('donationInformation') || 'Donation Information',
-        fields: [
-          { label: t('transactionId') || 'Transaction ID', value: donation.transactionId || (donation as any).tran_id },
-          { label: t('purpose') || 'Purpose', value: donation.purpose },
-          { label: t('contact') || 'Contact', value: donation.contact },
-          { label: t('amount') || 'Amount', value: formatCurrency(donation.amount || 0) },
-          { label: t('status') || 'Status', value: donation.status || 'completed' },
-        ],
-      },
-      {
-        title: t('transactionDetails') || 'Transaction Details',
-        fields: [
-          { label: t('createdAt') || 'Created At', value: formatDate(donation.createdAt) },
-          { label: t('updatedAt') || 'Updated At', value: formatDate(donation.updatedAt) },
-          { label: t('donationId') || 'Donation ID', value: donation.id },
-          { label: 'Payment gateway', value: donation.gateway === 'paystation' ? 'PayStation' : 'SSLCommerz' },
-          { label: 'Paid with', value: donation.gatewayMethod },
-          { label: 'Gateway transaction ID', value: donation.gatewayTrxId },
-        ],
-      },
-    ];
-
-    // Add gateway data if available
-    if (donation.gatewayData && Object.keys(donation.gatewayData).length > 0) {
-      sections.push({
-        title: t('gatewayData') || 'Payment Gateway Data',
-        fields: Object.entries(donation.gatewayData).map(([key, value]) => ({
-          label: key,
-          value: typeof value === 'object' ? JSON.stringify(value) : String(value),
-        })),
-      });
-    }
-
-    return (
-      <div className="space-y-6">
-        {sections.map((section) => (
-          <div key={section.title} className="space-y-3">
-            <h4 className="text-sm font-semibold text-gray-700">{section.title}</h4>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {section.fields.map((field) => (
-                <div key={field.label} className="rounded-lg border bg-gray-50 p-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{field.label}</p>
-                  <p className="mt-1 text-sm text-gray-900">{formatFieldValue(field.value)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">{t('donations') || 'Donations'}</h1>
-          <p className="text-gray-600">{t('manageDonations') || 'View and manage all donations'}</p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Donations"
+        description={
+          data ? (
+            <>
+              <strong className="font-semibold text-dash-ink">{formatTaka(data.totalDonationAmount)}</strong> received
+              {filtered ? ' in completed donations matching these filters' : ' in all completed donations'}
+            </>
+          ) : (
+            'Money received through the website'
+          )
+        }
+        actions={
+          <button type="button" className={buttonClass()} disabled={exporting || !total} onClick={runExport}>
+            <Download aria-hidden className="h-4 w-4" />
+            {exporting ? 'Exporting…' : 'Export to Excel'}
+          </button>
+        }
+      />
 
-      {/* Search and Filters */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        <form onSubmit={handleSearch} className="space-y-4">
-          <div className="flex flex-col md:flex-row gap-4 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t('search') || 'Search'}
-              </label>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={t('searchDonations') || 'Search by Transaction ID, Contact, or Purpose...'}
-                className="w-full rounded-lg border px-3 py-2"
+      <div className={cn('grid items-start gap-6', donation && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
+        <Panel aria-label="Donations" aria-busy={loading}>
+          <div className="flex flex-col gap-3 border-b border-dash-line p-3">
+            {counts && (
+              <StatusTabs
+                label="Show donations by status"
+                value={status}
+                onChange={(value) => setFilters({ status: value })}
+                items={[
+                  { value: 'all', label: 'All', count: counts.all },
+                  ...(['completed', 'pending', 'failed'] as const).map((value) => ({ value, label: STATUS[value].label, count: counts[value] })),
+                ]}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t('startDate') || 'Start Date'}
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-lg border px-3 py-2"
+            )}
+            <div className="flex flex-wrap gap-2.5">
+              <SearchBox
+                className="flex-[1_1_300px]"
+                label="Search donations"
+                placeholder={counts ? 'Donor or transaction ID' : 'Full contact or transaction ID'}
+                value={filters.q}
+                onSearch={(q) => setFilters({ q })}
               />
+              <select aria-label="Fund" className={cn(fieldClass, 'min-w-0 flex-[1_1_180px] sm:max-w-[240px]')} value={filters.fund} onChange={(e) => setFilters({ fund: e.target.value })}>
+                <option value="">All funds</option>
+                {fundOptions.map((fund) => <option key={fund.slug} value={fund.slug}>{fund.title}</option>)}
+              </select>
+              <select
+                aria-label="Period"
+                className={cn(fieldClass, 'flex-[1_1_140px] sm:max-w-[180px]')}
+                value={showDates ? 'custom' : period?.value}
+                onChange={(e) => {
+                  const range = ranges.find((r) => r.value === e.target.value);
+                  setCustomDates(!range);
+                  if (range) setFilters({ from: range.from, to: range.to });
+                }}
+              >
+                {ranges.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                <option value="custom">Choose dates</option>
+              </select>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t('endDate') || 'End Date'}
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-lg border px-3 py-2"
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit">{t('search') || 'Search'}</Button>
-              <Button type="button" variant="secondary" onClick={handleReset}>
-                {t('reset') || 'Reset'}
-              </Button>
-            </div>
+            {showDates && (
+              <div className="flex flex-wrap gap-2.5">
+                <label className="flex items-center gap-2">From
+                  <input type="date" className={fieldClass} value={filters.from} max={filters.to || undefined} onChange={(e) => setFilters({ from: e.target.value })} />
+                </label>
+                <label className="flex items-center gap-2">To
+                  <input type="date" className={fieldClass} value={filters.to} min={filters.from || undefined} onChange={(e) => setFilters({ to: e.target.value })} />
+                </label>
+              </div>
+            )}
           </div>
-        </form>
-      </div>
 
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border bg-white p-4 shadow-sm">
-          <div className="text-sm text-gray-600">{t('totalDonations') || 'Total Donations'}</div>
-          <div className="text-2xl font-bold text-emerald-700">{totalItems}</div>
-        </div>
-        <div className="rounded-2xl border bg-white p-4 shadow-sm">
-          <div className="text-sm text-gray-600">{t('totalAmount') || 'Total Amount'}</div>
-          <div className="text-2xl font-bold text-emerald-700">{formatCurrency(totalDonationAmount)}</div>
-        </div>
-        {/* <div className="rounded-2xl border bg-white p-4 shadow-sm">
-          <div className="text-sm text-gray-600">{t('completedDonations') || 'Completed'}</div>
-          <div className="text-2xl font-bold text-emerald-700">{donations.length}</div>
-        </div> */}
-      </div>
-
-      {/* Donations Table */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h3 className="font-semibold mb-3">{t('donationsList') || 'Donations List'}</h3>
-        {loading ? (
-          <div className="py-8 text-center text-gray-500">{t('loading') || 'Loading...'}</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-3 pr-4">{t('transactionId') || 'Transaction ID'}</th>
-                  <th className="py-3 pr-4">{t('contact') || 'Contact'}</th>
-                  <th className="py-3 pr-4">{t('purpose') || 'Purpose'}</th>
-                  <th className="py-3 pr-4">{t('amount') || 'Amount'}</th>
-                  <th className="py-3 pr-4">{t('status') || 'Status'}</th>
-                  <th className="py-3 pr-4">{t('date') || 'Date'}</th>
-                  <th className="py-3 pr-4">{t('details') || 'Details'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {donations.length === 0 ? (
+          {failed ? (
+            <LoadFailed what="Donations" onRetry={reload} />
+          ) : !data ? (
+            <div className="flex flex-col gap-3 p-5">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-11" />)}</div>
+          ) : donations.length === 0 ? (
+            <ListMessage
+              title={filtered ? 'No donations match these filters' : 'No donations yet'}
+              action={filtered && <button type="button" className={buttonClass()} onClick={clearFilters}>Clear filters</button>}
+            >
+              {filtered ? 'Try another name, fund or period.' : 'Donations made on the website will appear here.'}
+            </ListMessage>
+          ) : (
+            <div className={cn('transition-opacity', loading && 'opacity-60')}>
+              <table className="w-full table-fixed text-left">
+                <thead className="text-sm text-dash-muted">
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-gray-500">
-                      {t('noDonationsFound') || 'No donations found'}
-                    </td>
+                    <th scope="col" className="py-2.5 pl-5 pr-3 font-medium">Donor</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-medium md:table-cell md:w-[26%]">Fund</th>
+                    <th scope="col" className="w-[124px] py-2.5 pl-3 pr-5 text-right font-medium md:pr-3">Amount</th>
+                    <th scope="col" className="hidden w-[132px] px-3 py-2.5 font-medium md:table-cell">Status</th>
+                    <th scope="col" className={cn('hidden w-[168px] py-2.5 pl-3 pr-5 font-medium lg:table-cell', donation && 'xl:hidden 2xl:table-cell')}>Date</th>
                   </tr>
-                ) : (
-                  donations.map((donation, index) => {
-                    const donationId = getDonationId(donation, index);
-                    const expanded = isRowExpanded(donationId);
+                </thead>
+                <tbody>
+                  {donations.map((d) => {
+                    const active = d.tran_id === selected;
                     return (
-                      <Fragment key={donationId}>
-                        <tr className="border-t hover:bg-gray-50">
-                          <td className="py-3 pr-4 font-mono text-xs">
-                            {donation.transactionId || (donation as any).tran_id || t('notAvailable') || 'N/A'}
-                          </td>
-                          <td className="py-3 pr-4">{donation.contact || t('notAvailable') || 'N/A'}</td>
-                          <td className="py-3 pr-4">
-                            <span className="max-w-xs truncate block" title={donation.purpose}>
-                              {donation.purpose || t('notAvailable') || 'N/A'}
-                            </span>
-                          </td>
-                          <td className="py-3 pr-4 font-semibold text-emerald-700">
-                            {formatCurrency(donation.amount || 0)}
-                          </td>
-                          <td className="py-3 pr-4 whitespace-nowrap">
-                            {getStatusBadge(donation.status)}
-                            {donation.isTest && (
-                              <span
-                                className="ml-1 px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800"
-                                title="Sandbox payment: no real money, not counted in totals"
-                              >
-                                Test
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 pr-4 text-gray-600">{formatDate(donation.createdAt)}</td>
-                          <td className="py-3 pr-4">
-                            <button
-                              onClick={() => toggleRowExpansion(donationId)}
-                              className="flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                              aria-label={expanded ? t('hide') || 'Hide details' : t('expand') || 'Show details'}
-                            >
-                              {expanded ? (
-                                <svg
-                                  className="w-5 h-5 text-emerald-600"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M5 15l7-7 7 7"
-                                  />
-                                </svg>
-                              ) : (
-                                <svg
-                                  className="w-5 h-5 text-gray-600"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M19 9l-7 7-7-7"
-                                  />
-                                </svg>
-                              )}
-                            </button>
-                          </td>
-                        </tr>
-                        {expanded && (
-                          <tr className="border-t bg-gray-50/70">
-                            <td colSpan={7} className="p-4">
-                              {renderDetailSections(donation)}
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
+                      <tr key={d.tran_id} className={cn('relative border-t border-dash-line', active ? 'bg-dash-tint' : 'hover:bg-dash-ground')}>
+                        <td className="py-3 pl-5 pr-3 align-top">
+                          {/* The button covers the row, so the whole row can be clicked */}
+                          <button
+                            type="button"
+                            aria-expanded={active}
+                            onClick={() => setSelected(active ? undefined : d.tran_id)}
+                            className="block w-full truncate text-left font-semibold after:absolute after:inset-0"
+                          >
+                            {d.name || d.contact}
+                          </button>
+                          {d.name && <div className="truncate text-sm text-dash-muted">{d.contact}</div>}
+                          <div className="truncate text-sm text-dash-muted md:hidden">{formatFund(d.purpose, funds)}</div>
+                          <div className={cn('truncate text-sm text-dash-muted lg:hidden', donation && 'xl:block 2xl:hidden')}>{formatWhen(d.createdAt)}</div>
+                        </td>
+                        <td className="hidden truncate px-3 py-3 align-top md:table-cell">{formatFund(d.purpose, funds)}</td>
+                        <td className="whitespace-nowrap py-3 pl-3 pr-5 text-right align-top font-bold md:pr-3">
+                          {formatTaka(d.amount)}
+                          <div className="mt-1 flex justify-end md:hidden"><DonationStatusChips donation={d} /></div>
+                        </td>
+                        <td className="hidden px-3 py-3 align-top md:table-cell"><DonationStatusChips donation={d} /></td>
+                        <td className={cn('hidden whitespace-nowrap py-3 pl-3 pr-5 align-top text-dash-muted lg:table-cell', donation && 'xl:hidden 2xl:table-cell')}>{formatWhen(d.createdAt)}</td>
+                      </tr>
                     );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                  })}
+                </tbody>
+              </table>
+              <Pager page={page} pageSize={PAGE_SIZE} total={total} noun={total === 1 ? 'donation' : 'donations'} onChange={(next) => setFilters({ page: String(next) })} />
+            </div>
+          )}
+        </Panel>
+
+        {donation && (
+          <DonationDetails
+            donation={donation}
+            funds={funds}
+            onClose={() => setSelected(undefined)}
+            onShowDonor={(q) => {
+              setSelected(undefined);
+              setCustomDates(false);
+              setFilters({ ...DEFAULT_FILTERS, q });
+            }}
+          />
         )}
       </div>
-
-      {/* Pagination Controls */}
-      {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border bg-white p-4 shadow-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">{t('show') || 'Show'}</span>
-            <select
-              value={itemsPerPage}
-              onChange={(e) => {
-                setItemsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="rounded-lg border px-2 py-1 text-sm"
-            >
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-            <span className="text-sm text-gray-600">{t('perPage') || 'per page'}</span>
-          </div>
-
-          <div className="text-sm text-gray-600">
-            {t('showing') || 'Showing'} {(currentPage - 1) * itemsPerPage + 1} {t('to') || 'to'}{' '}
-            {Math.min(currentPage * itemsPerPage, totalItems)} {t('of') || 'of'}{' '}
-            {totalItems} {t('donations') || 'donations'}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-            >
-              {t('previous') || 'Previous'}
-            </Button>
-            
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(
-                  (page) =>
-                    page === 1 ||
-                    page === totalPages ||
-                    (page >= currentPage - 1 && page <= currentPage + 1)
-                )
-                .map((page, idx, arr) => (
-                  <div key={page} className="flex items-center gap-1">
-                    {idx > 0 && arr[idx - 1] !== page - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <Button
-                      variant={currentPage === page ? 'primary' : 'secondary'}
-                      size="sm"
-                      onClick={() => setCurrentPage(page)}
-                    >
-                      {page}
-                    </Button>
-                  </div>
-                ))}
-            </div>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-            >
-              {t('next') || 'Next'}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

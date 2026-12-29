@@ -1,0 +1,20 @@
+/** Funds every install accepts; donation categories add their own slugs to these. */
+export const BUILT_IN_FUNDS = [
+  'orphan_responsibility',
+  'deprived_students',
+  'widow_responsibility',
+  'rehabilitation_poor_family',
+  'tube_well_install',
+  'wudu_place_install',
+  'dowry_responsibility',
+  'skill_development',
+  'winter_clothes',
+  'mosque_construction',
+  'orphanage_construction',
+  'zakat_fund',
+  'general_fund',
+  'iftar_program',
+  'qurbani_program',
+  'emergency_relief',
+  'shelterless_housing',
+];
