@@ -29,6 +29,9 @@ export const formatWhen = (value?: string | Date | null): string => {
   return `${sameYear ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : formatDay(date)}, ${time(date)}`;
 };
 
+/** The same inside a sentence: "Applied today, 2:14 PM" */
+export const formatWhenInText = (value?: string | Date | null): string => formatWhen(value).replace(/^(Today|Yesterday)/, (word) => word.toLowerCase());
+
 /** Today / Yesterday / 4 days ago / 12 Nov 2026 */
 export const formatAge = (value?: string | Date | null): string => {
   const date = value ? new Date(value) : null;

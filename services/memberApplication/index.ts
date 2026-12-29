@@ -1,4 +1,5 @@
 import { config } from '../../config';
+import apiClient from '../../lib/apiClient';
 import { getClientToken } from '../../lib/tokenUtils';
 
 export interface MemberApplication {
@@ -19,7 +20,7 @@ export interface MemberApplication {
   tran_id?: string;
   paymentDocument?: string; // File path/URL (legacy)
   paymentDocumentUrl?: string; // URL stored by the backend
-  paymentStatus: 'pending' | 'completed' | 'pending_verification' | 'failed';
+  paymentStatus: 'pending' | 'completed' | 'pending_verification' | 'failed' | 'cancel';
   applicationStatus: 'pending_approval' | 'approved' | 'rejected';
   sslcommerzValId?: string;
   sslcommerzData?: Record<string, any>;
@@ -205,193 +206,36 @@ export async function submitMemberAfterPayment(
   }
 }
 
-/**
- * Get all member applications with pagination and filters
- */
-export const getMemberApplications = async (params?: {
+export type MemberApplicationStatus = MemberApplication['applicationStatus'];
+export type MemberPaymentStatus = MemberApplication['paymentStatus'];
+
+type AdminResponse<T> = {
+  success: boolean;
+  data: T;
+  message?: string;
+  pagination?: { currentPage: number; totalPages: number; totalItems: number; itemsPerPage: number };
+};
+
+/* Admin calls. They throw an Error with the API's message when they fail. */
+
+export const getMemberApplications = async (params: {
   page?: number;
   limit?: number;
-  status?: 'pending_approval' | 'approved' | 'rejected';
-  paymentStatus?: 'pending' | 'completed' | 'pending_verification' | 'failed';
-  type?: 'lifetime' | 'donor';
+  status?: MemberApplicationStatus;
+  paymentStatus?: MemberPaymentStatus;
+  type?: MemberApplication['type'];
   searchTerm?: string;
-}): Promise<{
-  success: boolean;
-  data?: MemberApplication[];
-  message?: string;
-  pagination?: {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    itemsPerPage: number;
-  };
-}> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error('No access token found');
-    }
+}) => (await apiClient.get<AdminResponse<MemberApplication[]>>('/members', { params })).data;
 
-    const queryParams = new URLSearchParams();
-    if (params?.page) queryParams.append('page', String(params.page));
-    if (params?.limit) queryParams.append('limit', String(params.limit));
-    if (params?.status) queryParams.append('status', params.status);
-    if (params?.paymentStatus) queryParams.append('paymentStatus', params.paymentStatus);
-    if (params?.type) queryParams.append('type', params.type);
-    if (params?.searchTerm) queryParams.append('searchTerm', params.searchTerm);
+export const updateMemberApplicationStatus = async (id: string, status: MemberApplicationStatus) =>
+  (await apiClient.patch<AdminResponse<MemberApplication>>(`/members/${id}/status`, { status })).data;
 
-    const response = await fetch(
-      `${config.api.baseUrl}/members?${queryParams.toString()}`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+export const updateMemberApplicationPaymentStatus = async (id: string, paymentStatus: MemberPaymentStatus) =>
+  (await apiClient.patch<AdminResponse<MemberApplication>>(`/members/${id}/payment-status`, { paymentStatus })).data;
 
-    const data = await response.json();
+export const deleteMemberApplication = async (id: string) =>
+  (await apiClient.delete<AdminResponse<undefined>>(`/members/${id}`)).data;
 
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to fetch member applications');
-    }
-
-    return {
-      success: true,
-      data: data.data || data.items || [],
-      pagination: data.pagination,
-    };
-  } catch (error) {
-    console.error('Error fetching member applications:', error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Failed to fetch member applications',
-    };
-  }
-};
-
-/**
- * Update member application status
- */
-export const updateMemberApplicationStatus = async (
-  id: string,
-  status: 'pending_approval' | 'approved' | 'rejected'
-): Promise<{ success: boolean; data?: MemberApplication; message?: string }> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error('No access token found');
-    }
-
-    const response = await fetch(`${config.api.baseUrl}/members/${id}/status`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ status }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to update member application status');
-    }
-
-    return { success: true, data: data.data || data };
-  } catch (error) {
-    console.error('Error updating member application status:', error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Failed to update member application status',
-    };
-  }
-};
-
-/**
- * Update member application payment status
- */
-export const updateMemberApplicationPaymentStatus = async (
-  id: string,
-  paymentStatus: 'pending' | 'completed' | 'pending_verification' | 'failed'
-): Promise<{ success: boolean; data?: MemberApplication; message?: string }> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error('No access token found');
-    }
-    
-    const response = await fetch(`${config.api.baseUrl}/members/${id}/payment-status`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ paymentStatus }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to update member application payment status');
-    }
-
-    return { success: true, data: data.data || data };
-  } catch (error) {
-    console.error('Error updating member application payment status:', error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Failed to update member application payment status',
-    };
-  }
-};
-
-/**
- * Delete member application
- */
-export const deleteMemberApplication = async (
-  id: string
-): Promise<{ success: boolean; message?: string }> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error('No access token found');
-    }
-
-    const response = await fetch(`${config.api.baseUrl}/members/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to delete member application');
-    }
-
-    return { success: true, message: data.message || 'Member application deleted successfully' };
-  } catch (error) {
-    console.error('Error deleting member application:', error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Failed to delete member application',
-    };
-  }
-};
-
+/** Bank slips are private, so they are fetched with the admin's token */
+export const getMemberPaymentDocument = async (filename: string) =>
+  (await apiClient.get<Blob>(`/members/documents/${encodeURIComponent(filename)}`, { responseType: 'blob' })).data;

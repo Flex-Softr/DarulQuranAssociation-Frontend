@@ -14,7 +14,7 @@ type Task = { key: keyof Counts; one: string; many: string; hint: string; action
 
 const TASKS: Task[] = [
   { key: 'members', one: 'member application to review', many: 'member applications to review', hint: 'Waiting for a decision', action: 'Review', href: '/dashboard/members', adminOnly: true },
-  { key: 'payments', one: 'bank payment to verify', many: 'bank payments to verify', hint: 'Slips uploaded by new members', action: 'Verify', href: '/dashboard/members', adminOnly: true },
+  { key: 'payments', one: 'bank payment to verify', many: 'bank payments to verify', hint: 'Slips uploaded by new members', action: 'Verify', href: '/dashboard/members?status=all&payment=pending_verification', adminOnly: true },
   { key: 'volunteers', one: 'volunteer application', many: 'volunteer applications', hint: 'Waiting for a decision', action: 'Review', href: '/dashboard/volunteers', adminOnly: true },
   { key: 'messages', one: 'unread message', many: 'unread messages', hint: 'From the contact form', action: 'Read', href: '/dashboard/contact-messages' },
 ];
