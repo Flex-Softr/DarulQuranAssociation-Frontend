@@ -45,12 +45,10 @@ export async function getContactMessages(page = 1, limit = 20, status?: ContactM
   };
 }
 
-export async function updateContactMessageStatus(id: string, status: ContactMessage['status']) {
-  const { data } = await apiClient.patch(`/contact/${id}/status`, { status });
-  return data;
+export async function updateContactMessageStatus(id: string, status: ContactMessage['status']): Promise<void> {
+  await apiClient.patch(`/contact/${id}/status`, { status });
 }
 
-export async function deleteContactMessage(id: string) {
-  const { data } = await apiClient.delete(`/contact/${id}`);
-  return data;
+export async function deleteContactMessage(id: string): Promise<void> {
+  await apiClient.delete(`/contact/${id}`);
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChangePassword } from '../../services/ChangePassword';
+import { account } from '../../services/account';
 import { api } from '../../config';
-import { getClientToken, removeClientToken, logoutRequest } from '../../lib/tokenUtils';
+import { getClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { useI18n } from '../../components/i18n/LanguageProvider';
@@ -39,28 +39,16 @@ export default function PasswordForms({ mode }: { mode: Mode }): React.ReactElem
 				setError(t('passwordsDoNotMatch'));
 				return;
 			}
-			const res = await ChangePassword({
-				currentPassword: form.currentPassword,
-				newPassword: form.newPassword,
-			});
-			if ((res as any)?.error) {
-				setError((res as any).error);
-			} else {
-				setMessage(t('passwordUpdated'));
-				try {
-					await logoutRequest();
-				} catch {}
-				removeClientToken();
-				try {
-					window.dispatchEvent(new CustomEvent('auth-change'));
-				} catch {}
-				setTimeout(() => {
-					router.push('/login');
-					router.refresh();
-				}, 700);
-			}
-		} catch {
-			setError(t('failedToUpdatePassword'));
+			await account.changePassword(form.currentPassword, form.newPassword);
+			setMessage(t('passwordUpdated'));
+			// Also clears the token and tells the header
+			await logoutRequest();
+			setTimeout(() => {
+				router.push('/login');
+				router.refresh();
+			}, 700);
+		} catch (reason) {
+			setError(reason instanceof Error ? reason.message : t('failedToUpdatePassword'));
 		} finally {
 			setLoading(false);
 		}

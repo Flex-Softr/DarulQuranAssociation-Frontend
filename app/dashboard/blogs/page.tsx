@@ -3,7 +3,7 @@
 import ContentList, { type ContentRow } from '../../../components/admin/content/ContentList';
 import { formatDay } from '../../../lib/dashboardFormat';
 import { posts } from '../../../services/adminContent';
-import type { Blog } from '../../../services/blogs/api';
+import type { Blog } from '../../../types/content';
 
 const toRow = (post: Blog): ContentRow => ({
   id: post.id ?? '',

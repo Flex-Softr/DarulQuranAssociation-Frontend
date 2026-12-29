@@ -54,6 +54,5 @@ export const navFor = (isAdmin: boolean): NavGroup[] =>
 export const isActive = (href: string, pathname: string): boolean => {
   if (href === '/dashboard') return pathname === '/dashboard';
   // The "create admin" form belongs to Users
-  if (href === '/dashboard/users' && pathname.startsWith('/dashboard/admin-users')) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 };

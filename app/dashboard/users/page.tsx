@@ -1,376 +1,165 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import Button from '../../../components/ui/Button';
-import { getAllUsersPaginated, deleteUser, updateUser, User } from '../../../services/Users';
-import { toast } from 'sonner';
-import { useI18n } from '../../../components/i18n/LanguageProvider';
+import { useState } from 'react';
+import Link from 'next/link';
+import type { Route } from 'next';
+import { Plus } from 'lucide-react';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { TextField } from '../../../components/admin/content/fields';
+import { problems } from '../../../components/admin/content/validate';
+import { ContactLink, DetailSection } from '../../../components/admin/details';
+import { useDashboardUser } from '../../../components/admin/DashboardUser';
+import ReviewQueue, { type QueueActions, type QueueConfig } from '../../../components/admin/review/ReviewQueue';
+import { StatusChip, buttonClass } from '../../../components/admin/ui';
+import { ROLES, RoleChoice } from '../../../components/admin/users/roles';
+import { emailProblem, nameProblem, phoneProblem } from '../../../lib/accountRules';
+import { formatDay, formatTaka } from '../../../lib/dashboardFormat';
+import { users, type Role, type User } from '../../../services/Users';
 
-interface PaginationInfo {
-  currentPage: number;
-  totalPages: number;
-  totalItems: number;
-  itemsPerPage: number;
-}
+/** The shared list wants a name on every row */
+type Person = User & { name: string; role: Role };
 
-export default function UsersPage(): React.ReactElement {
-  const { t, lang } = useI18n();
-  const confirmDialog = useConfirmDialog();
-  const locale = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-SA' : 'en-US';
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  // The term the list is filtered by; only changes when the search is submitted
-  const [appliedSearch, setAppliedSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pagination, setPagination] = useState<PaginationInfo>({
-    currentPage: 1,
-    totalPages: 1,
-    totalItems: 0,
-    itemsPerPage: 10,
-  });
-  const [filterRole, setFilterRole] = useState<string>('all');
-  const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [showEditModal, setShowEditModal] = useState(false);
+const contactOf = (person: User) => person.email || person.phone || '';
 
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await getAllUsersPaginated({
-        page: currentPage,
-        limit: pagination.itemsPerPage,
-        searchTerm: appliedSearch || undefined,
-        role: filterRole !== 'all' ? filterRole : undefined,
+const CONFIG: QueueConfig<Person> = {
+  title: 'Users and roles',
+  description: 'People with an account, and what each of them may do here',
+  noun: { one: 'account', many: 'accounts' },
+  searchPlaceholder: 'Search by email',
+  action: (
+    <Link href={'/dashboard/users/new' as Route} className={buttonClass('solid')}><Plus aria-hidden className="h-4 w-4" /> Add staff member</Link>
+  ),
+  statuses: [
+    { value: 'admin', label: 'Admins' },
+    { value: 'editor', label: 'Editors' },
+    { value: 'donors', label: 'Users' },
+  ],
+  emptyMessage: { title: 'No admins', text: 'People with the admin role appear here.' },
+  defaults: { q: '', status: 'admin', page: '1' },
+  load: async ({ page, limit, status, search }) => {
+    const { rows, total } = await users.list({ page, limit, role: status as Role | undefined, searchTerm: search });
+    return { rows: rows.map((user) => ({ ...user, name: user.fullName || contactOf(user), role: user.role ?? 'donors' })), total };
+  },
+  sheet: {
+    name: 'Users',
+    columns: [
+      { header: 'Joined', width: 20, value: (p) => new Date(p.createdAt) },
+      { header: 'Name', width: 28, value: (p) => p.fullName },
+      { header: 'Email', width: 30, value: (p) => p.email },
+      { header: 'Phone', width: 18, value: (p) => p.phone },
+      { header: 'Role', width: 10, value: (p) => ROLES[p.role].label },
+      { header: 'Donated (taka)', width: 16, value: (p) => p.totalDonate ?? 0 },
+    ],
+  },
+};
+
+const RoleChip = ({ role }: { role: Role }) => <StatusChip tone={role === 'donors' ? 'neutral' : 'good'}>{ROLES[role].label}</StatusChip>;
+
+function Account({ person, isMe, actions: { busy, run } }: { person: Person; isMe: boolean; actions: QueueActions }) {
+  const [fullName, setFullName] = useState(person.fullName);
+  const [email, setEmail] = useState(person.email ?? '');
+  const [phone, setPhone] = useState(person.phone ?? '');
+  const [role, setRole] = useState(person.role);
+  const [checked, setChecked] = useState(false);
+  const confirm = useConfirmDialog();
+
+  const changes = {
+    ...(fullName.trim() !== person.fullName && { fullName: fullName.trim() }),
+    ...(email.trim() !== (person.email ?? '') && { email: email.trim() }),
+    ...(phone.trim() !== (person.phone ?? '') && { phone: phone.trim() }),
+    ...(role !== person.role && { role }),
+  };
+  const errors: { fullName?: string; email?: string; phone?: string } = checked
+    ? problems({
+        fullName: nameProblem(fullName),
+        // The API cannot remove an address or number once an account has it
+        email: email.trim() || person.email ? emailProblem(email) : undefined,
+        phone: phone.trim() || person.phone ? phoneProblem(phone) : undefined,
+      })
+    : {};
+  const valid = !nameProblem(fullName) && !((email.trim() || person.email) && emailProblem(email)) && !((phone.trim() || person.phone) && phoneProblem(phone));
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setChecked(true);
+    if (!valid) return;
+    if (role === 'admin' && person.role !== 'admin') {
+      const ok = await confirm({
+        title: `Make ${person.name} an admin?`,
+        description: 'Admins see all donations and personal details, and can change or delete everything.',
+        confirmText: 'Make admin',
       });
-
-      if (response.success && response.data) {
-        setUsers(response.data);
-        if (response.pagination) {
-          setPagination(response.pagination);
-        }
-      } else {
-        toast.error(response.message || t('failedToFetchUsers'));
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('failedToFetchUsers');
-      toast.error(message);
-    } finally {
-      setLoading(false);
+      if (!ok) return;
     }
-  }, [currentPage, appliedSearch, filterRole, pagination.itemsPerPage, t]);
-
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const next = searchTerm.trim();
-    if (next === appliedSearch && currentPage === 1) {
-      loadUsers();
-      return;
-    }
-    setCurrentPage(1);
-    setAppliedSearch(next);
-  };
-
-  const handleDelete = async (id: string) => {
-    const confirmed = await confirmDialog({
-      title: t('delete'),
-      description: t('deleteUserConfirm'),
-      confirmText: t('delete'),
-      cancelText: t('cancel'),
-      confirmVariant: 'danger',
-    });
-    if (!confirmed) return;
-
-    try {
-      const response = await deleteUser(id);
-      if (response.success) {
-        toast.success(t('userDeleted'));
-        loadUsers();
-      } else {
-        toast.error(response.message || t('failedToDeleteUser'));
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('failedToDeleteUser');
-      toast.error(message);
-    }
-  };
-
-  const handleEdit = (user: User) => {
-    setEditingUser(user);
-    setShowEditModal(true);
-  };
-
-  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!editingUser) return;
-
-    const formData = new FormData(e.currentTarget);
-    const email = String(formData.get('email') || '').trim();
-    const updateData = {
-      fullName: formData.get('fullName') as string,
-      // Accounts created with a phone number have no email
-      ...(email ? { email } : {}),
-      role: formData.get('role') as string,
-    };
-
-    try {
-      const response = await updateUser(editingUser._id, updateData);
-      if (response.success) {
-        toast.success(t('userUpdated'));
-        setShowEditModal(false);
-        setEditingUser(null);
-        loadUsers();
-      } else {
-        toast.error(response.message || t('failedToUpdateUser'));
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('failedToUpdateUser');
-      toast.error(message);
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(locale, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'BDT',
-      minimumFractionDigits: 0,
-    }).format(amount);
+    await run(() => users.update(person._id, changes), 'The account was saved.');
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">{t('users')}</h1>
-          <p className="text-gray-600">{t('manageAllUsers')}</p>
+    <>
+      <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <RoleChip role={person.role} />
+        {isMe && <span className="text-dash-muted">This is you</span>}
+        <span className="text-dash-muted">Joined {formatDay(person.createdAt)}</span>
+        <div className="flex w-full flex-wrap gap-2.5">
+          {person.email && <ContactLink contact={person.email} noun="" />}
+          {person.phone && <ContactLink contact={person.phone} noun="" />}
         </div>
-        <Button onClick={() => window.location.href = '/dashboard/admin-users/new'}>
-          {t('createAdmin')}
-        </Button>
       </div>
-
-      {/* Search and Filters */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1">
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('searchByEmail')}
-              className="w-full rounded-lg border px-3 py-2"
-            />
+      <DetailSection title="Donations">
+        <p className="text-dash-muted">
+          {person.totalDonate ? <><strong className="font-semibold text-dash-ink">{formatTaka(person.totalDonate)}</strong> given in all. </> : 'No completed donations with this contact. '}
+          {contactOf(person) && (
+            <Link href={`/dashboard/donations?q=${encodeURIComponent(contactOf(person))}` as Route} className="font-semibold text-brand hover:underline">See donations</Link>
+          )}
+        </p>
+      </DetailSection>
+      <DetailSection title="Account">
+        <form noValidate onSubmit={save} className="flex flex-col gap-4">
+          <TextField label="Full name" value={fullName} error={errors.fullName} onChange={setFullName} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label="Email" type="email" optional={!person.email} value={email} error={errors.email} onChange={setEmail} />
+            <TextField label="Phone" type="tel" optional={!person.phone} value={phone} error={errors.phone} onChange={setPhone} />
           </div>
-          <div>
-            <select
-              value={filterRole}
-              onChange={(e) => {
-                setFilterRole(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full md:w-auto rounded-lg border px-3 py-2"
-            >
-              <option value="all">{t('allRoles')}</option>
-              <option value="admin">{t('adminRole')}</option>
-              <option value="editor">{t('editorRole')}</option>
-              <option value="donors">{t('userRole')}</option>
-            </select>
-          </div>
-          <Button type="submit">{t('search')}</Button>
+          <RoleChoice value={role} onChange={setRole} choices={['admin', 'editor', 'donors']} disabled={isMe} />
+          <p className="text-sm text-dash-muted">
+            {isMe ? 'Another admin can change your role.' : 'A new role counts from the person’s next sign-in, or by itself after a short while.'}
+          </p>
+          <button type="submit" className={buttonClass('solid', 'self-start')} disabled={busy || !Object.keys(changes).length}>Save account</button>
         </form>
-      </div>
-
-      {/* Users Table */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        {loading ? (
-          <div className="py-8 text-center text-gray-500">{t('loading')}</div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
-                <thead>
-                  <tr className="text-left text-gray-500 border-b">
-                    <th className="py-3 pr-4">{t('email')}</th>
-                    <th className="py-3 pr-4">{t('name')}</th>
-                    <th className="py-3 pr-4">{t('role')}</th>
-                    <th className="py-3 pr-4">{t('createdAt')}</th>
-                    <th className="py-3 pr-4">{t('totalDonate')}</th>
-                    <th className="py-3 pr-4">{t('actions')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
-                        {t('noUsersFound')}
-                      </td>
-                    </tr>
-                  ) : (
-                    users.map((user) => (
-                      <tr key={user._id} className="border-t">
-                        <td className="py-3 pr-4">{user.email}</td>
-                        <td className="py-3 pr-4">{user.fullName || t('notAvailable')}</td>
-                        <td className="py-3 pr-4">
-                          <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 text-emerald-800">
-                            {(user as any).role === 'admin' ? t('adminRole') : 
-                             (user as any).role === 'editor' ? t('editorRole') : 
-                             t('userRole')}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4">{formatDate(user.createdAt)}</td>
-                        <td className="py-3 pr-4">
-                          {formatCurrency((user as any).totalDonate || 0)}
-                        </td>
-                        <td className="py-3 pr-4 space-x-2">
-                          <Button
-                            onClick={() => handleEdit(user)}
-                            variant="secondary"
-                            size="sm"
-                          >
-                            {t('update')}
-                          </Button>
-                          <Button
-                            onClick={() => handleDelete(user._id)}
-                            variant="danger"
-                            size="sm"
-                          >
-                            {t('delete')}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            {pagination.totalPages > 1 && (
-              <div className="mt-4 flex items-center justify-between">
-                <div className="text-sm text-gray-600">
-                  {t('showing')} {(currentPage - 1) * pagination.itemsPerPage + 1} {t('to')}{' '}
-                  {Math.min(currentPage * pagination.itemsPerPage, pagination.totalItems)} {t('of')}{' '}
-                  {pagination.totalItems} {t('users')}
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                  >
-                    {t('previous')}
-                  </Button>
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: pagination.totalPages }, (_, i) => i + 1)
-                      .filter(
-                        (page) =>
-                          page === 1 ||
-                          page === pagination.totalPages ||
-                          (page >= currentPage - 1 && page <= currentPage + 1)
-                      )
-                      .map((page, idx, arr) => (
-                        <div key={page} className="flex items-center gap-1">
-                          {idx > 0 && arr[idx - 1] !== page - 1 && (
-                            <span className="px-2">...</span>
-                          )}
-                          <Button
-                            variant={currentPage === page ? 'primary' : 'secondary'}
-                            size="sm"
-                            onClick={() => setCurrentPage(page)}
-                          >
-                            {page}
-                          </Button>
-                        </div>
-                      ))}
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))
-                    }
-                    disabled={currentPage === pagination.totalPages}
-                  >
-                    {t('next')}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* Edit Modal */}
-      {showEditModal && editingUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h2 className="text-xl font-semibold mb-4">{t('updateUser')}</h2>
-            <form onSubmit={handleUpdate}>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">{t('name')}</label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    defaultValue={editingUser.fullName}
-                    required
-                    className="w-full rounded-lg border px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">{t('email')}</label>
-                  <input
-                    type="email"
-                    name="email"
-                    defaultValue={editingUser.email}
-                    required={Boolean(editingUser.email)}
-                    className="w-full rounded-lg border px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">{t('role')}</label>
-                  <select
-                    name="role"
-                    defaultValue={(editingUser as any).role || 'donors'}
-                    className="w-full rounded-lg border px-3 py-2"
-                  >
-                    <option value="donors">{t('userRole')}</option>
-                    <option value="editor">{t('editorRole')}</option>
-                    <option value="admin">{t('adminRole')}</option>
-                  </select>
-                </div>
-                <div className="flex gap-2 justify-end">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => {
-                      setShowEditModal(false);
-                      setEditingUser(null);
-                    }}
-                  >
-                    {t('cancel')}
-                  </Button>
-                  <Button type="submit">{t('update')}</Button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
+      </DetailSection>
+    </>
   );
 }
 
+function Remove({ person, isMe, actions: { busy, run } }: { person: Person; isMe: boolean; actions: QueueActions }) {
+  const confirm = useConfirmDialog();
+  if (isMe) return <p className="text-dash-muted">You cannot delete your own account.</p>;
+
+  const remove = async () => {
+    const ok = await confirm({ title: `Delete the account of ${person.name}?`, description: 'They can no longer sign in. Their donations stay in the list.' });
+    if (ok) await run(() => users.remove(person._id), 'The account was deleted.');
+  };
+  return <button type="button" className={buttonClass('danger')} disabled={busy} onClick={remove}>Delete account</button>;
+}
+
+export default function UsersPage() {
+  const { identifier } = useDashboardUser();
+  const isMe = (person: Person) => [person.email, person.phone].includes(identifier);
+  return (
+    <ReviewQueue
+      config={CONFIG}
+      row={(p) => (
+        <>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate font-semibold">{p.name}</span>
+            {isMe(p) && <span className="flex-none text-sm text-dash-muted">You</span>}
+          </span>
+          <span className="mb-1.5 block truncate text-dash-muted">{contactOf(p)}</span>
+          <RoleChip role={p.role} />
+        </>
+      )}
+      details={(p, actions) => <Account person={p} isMe={isMe(p)} actions={actions} />}
+      footer={(p, actions) => <Remove person={p} isMe={isMe(p)} actions={actions} />}
+    />
+  );
+}

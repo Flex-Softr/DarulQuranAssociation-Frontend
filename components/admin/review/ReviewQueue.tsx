@@ -29,7 +29,10 @@ export type QueueConfig<T extends Item> = {
   title: string;
   description: string;
   noun: { one: string; many: string };
-  searchPlaceholder: string;
+  /** Leave out where the API cannot search */
+  searchPlaceholder?: string;
+  /** Extra button beside Export */
+  action?: ReactNode;
   /** Every status there is, first the one shown on arrival. An "All" tab is added at the end. */
   statuses: { value: string; label: string }[];
   emptyMessage: { title: string; text: string };
@@ -41,7 +44,7 @@ export type QueueConfig<T extends Item> = {
   sheet: Sheet<T>;
 };
 
-/** A list of applications to decide on, with the open one beside it. */
+/** A list of people's applications, messages or accounts, with the open one beside it. */
 export default function ReviewQueue<T extends Item>({ config, row, details, footer }: {
   config: QueueConfig<T>;
   row: (item: T) => ReactNode;
@@ -122,12 +125,15 @@ export default function ReviewQueue<T extends Item>({ config, row, details, foot
         title={config.title}
         description={config.description}
         actions={
-          <ExportButton
-            sheet={config.sheet}
-            noun={noun}
-            disabled={!total}
-            load={() => loadAllPages((p, limit) => load({ ...query(status), page: p, limit }))}
-          />
+          <>
+            <ExportButton
+              sheet={config.sheet}
+              noun={noun}
+              disabled={!total}
+              load={() => loadAllPages((p, limit) => load({ ...query(status), page: p, limit }))}
+            />
+            {config.action}
+          </>
         }
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
@@ -139,7 +145,7 @@ export default function ReviewQueue<T extends Item>({ config, row, details, foot
               onChange={(value) => change({ status: value })}
               items={[...statuses.map((s) => ({ ...s, count: counts.data?.[s.value] })), { value: 'all', label: 'All', count: allCount }]}
             />
-            <SearchBox label={`Search ${noun.many}`} placeholder={config.searchPlaceholder} value={search} onSearch={(q) => change({ q })} />
+            {config.searchPlaceholder && <SearchBox label={`Search ${noun.many}`} placeholder={config.searchPlaceholder} value={search} onSearch={(q) => change({ q })} />}
             {config.filters && (
               <div className="flex flex-wrap gap-2.5">
                 {config.filters.map((filter) => (

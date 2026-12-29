@@ -3,7 +3,7 @@
 import ContentList, { type ContentRow } from '../../../components/admin/content/ContentList';
 import { formatTaka } from '../../../lib/dashboardFormat';
 import { donationCategories } from '../../../services/adminContent';
-import type { DonationCategory } from '../../../services/donationCategories';
+import type { DonationCategory } from '../../../types/donationCategory';
 
 const list = (amounts?: number[] | null) => (amounts ?? []).map(formatTaka).join(', ');
 

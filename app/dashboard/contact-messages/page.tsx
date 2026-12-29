@@ -1,119 +1,111 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import Button from '../../../components/ui/Button';
-import { useI18n } from '../../../components/i18n/LanguageProvider';
+import { Mail } from 'lucide-react';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
-import {
-  ContactMessage,
-  deleteContactMessage,
-  getContactMessages,
-  updateContactMessageStatus,
-} from '../../../services/contact';
+import { CopyButton } from '../../../components/admin/details';
+import ReviewQueue, { type QueueActions, type QueueConfig } from '../../../components/admin/review/ReviewQueue';
+import { StatusChip, buttonClass, type Tone } from '../../../components/admin/ui';
+import { formatAge, formatWhenInText } from '../../../lib/dashboardFormat';
+import { deleteContactMessage, getContactMessages, updateContactMessageStatus, type ContactMessage } from '../../../services/contact';
 
-export default function ContactMessagesPage(): React.ReactElement {
-  const { t, lang } = useI18n();
-  const confirmDialog = useConfirmDialog();
-  const locale = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-SA' : 'en-US';
-  const [items, setItems] = useState<ContactMessage[]>([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(false);
+type Status = ContactMessage['status'];
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getContactMessages(page, 20);
-      setItems(res.data || []);
-      setTotalPages(res.pagination?.totalPages || 1);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to load');
-    } finally {
-      setLoading(false);
-    }
-  }, [page]);
+const STATUS: Record<Status, { label: string; tone: Tone }> = {
+  new: { label: 'New', tone: 'waiting' },
+  read: { label: 'Read', tone: 'good' },
+  archived: { label: 'Archived', tone: 'neutral' },
+};
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+const CONFIG: QueueConfig<ContactMessage> = {
+  title: 'Messages',
+  description: 'Sent with the contact and newsletter forms on the website',
+  noun: { one: 'message', many: 'messages' },
+  statuses: (Object.keys(STATUS) as Status[]).map((value) => ({ value, label: STATUS[value].label })),
+  emptyMessage: { title: 'No new messages', text: 'New messages from the website will appear here.' },
+  defaults: { q: '', status: 'new', page: '1' },
+  load: async ({ page, limit, status }) => {
+    const { data, pagination } = await getContactMessages(page, limit, status as Status | undefined);
+    return { rows: data, total: pagination.totalItems };
+  },
+  sheet: {
+    name: 'Messages',
+    columns: [
+      { header: 'Received', width: 20, value: (m) => new Date(m.createdAt) },
+      { header: 'Name', width: 26, value: (m) => m.name },
+      { header: 'Email', width: 30, value: (m) => m.email },
+      { header: 'Subject', width: 34, value: (m) => m.subject },
+      { header: 'Message', width: 70, value: (m) => m.message },
+      { header: 'Status', width: 12, value: (m) => STATUS[m.status]?.label },
+    ],
+  },
+};
 
-  const markRead = async (id: string) => {
-    try {
-      await updateContactMessageStatus(id, 'read');
-      setItems((list) => list.map((m) => (m._id === id ? { ...m, status: 'read' } : m)));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed');
-    }
-  };
+/** Opens the mail app with the subject and the original message filled in. Long messages are cut, because mail apps drop long links. */
+const replyLink = (m: ContactMessage) => {
+  const quoted = m.message.slice(0, 800).split('\n').map((line) => `> ${line}`).join('\r\n');
+  const subject = `Re: ${m.subject || 'Your message to Darul Quran Welfare Association'}`;
+  return `mailto:${encodeURIComponent(m.email).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`\r\n\r\n${m.name}:\r\n${quoted}`)}`;
+};
 
-  const remove = async (id: string) => {
-    const confirmed = await confirmDialog({
-      title: t('delete'),
-      description: t('delete'),
-      confirmText: t('delete'),
-      cancelText: t('cancel'),
-      confirmVariant: 'danger',
-    });
-    if (!confirmed) return;
-    try {
-      await deleteContactMessage(id);
-      setItems((list) => list.filter((m) => m._id !== id));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed');
+function Message({ message: m }: { message: ContactMessage }) {
+  return (
+    <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="break-all font-medium">{m.email}</span>
+        <CopyButton text={m.email} label="Copy" />
+        <span className="ml-auto"><StatusChip tone={STATUS[m.status].tone}>{STATUS[m.status].label}</StatusChip></span>
+      </div>
+      <p className="text-dash-muted">Received {formatWhenInText(m.createdAt)}</p>
+      <div className="border-t border-dash-line pt-4">
+        {m.subject && <h3 className="mb-2 break-words text-[17px] font-semibold">{m.subject}</h3>}
+        <p className="max-w-[70ch] whitespace-pre-wrap break-words text-base leading-relaxed">{m.message}</p>
+      </div>
+    </div>
+  );
+}
+
+function Actions({ message: m, actions: { busy, run } }: { message: ContactMessage; actions: QueueActions }) {
+  const confirm = useConfirmDialog();
+  const mark = (status: Status, done: string) => run(() => updateContactMessageStatus(m._id, status), done);
+
+  const remove = async () => {
+    if (await confirm({ title: 'Delete this message?', description: `The message from ${m.name} will be deleted for good.` })) {
+      await run(() => deleteContactMessage(m._id), 'Message deleted.');
     }
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('contactMessages')}</h1>
-
-      {loading && <p className="text-gray-500">{t('loading')}</p>}
-      {!loading && items.length === 0 && <p className="text-gray-500">{t('noMessages')}</p>}
-
-      <div className="space-y-3">
-        {items.map((m) => (
-          <div
-            key={m._id}
-            className={`rounded-xl border bg-white p-4 ${m.status === 'new' ? 'border-emerald-300' : 'border-gray-200'}`}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold">
-                  {m.name} <span className="font-normal text-gray-500">&lt;{m.email}&gt;</span>
-                </p>
-                {m.subject && <p className="text-sm text-gray-700">{m.subject}</p>}
-                <p className="text-xs text-gray-400">{new Date(m.createdAt).toLocaleString(locale)}</p>
-              </div>
-              <div className="flex gap-2">
-                {m.status === 'new' && (
-                  <Button size="sm" variant="outline" onClick={() => markRead(m._id)}>
-                    {t('markAsRead')}
-                  </Button>
-                )}
-                <Button size="sm" variant="outline" onClick={() => remove(m._id)}>
-                  {t('delete')}
-                </Button>
-              </div>
-            </div>
-            <p className="mt-3 whitespace-pre-wrap text-sm text-gray-800">{m.message}</p>
-          </div>
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            {t('previous')}
-          </Button>
-          <span className="text-sm">
-            {page} / {totalPages}
-          </span>
-          <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-            {t('next')}
-          </Button>
-        </div>
+    <>
+      <a href={replyLink(m)} className={buttonClass('solid')}><Mail aria-hidden className="h-4 w-4" /> Reply by email</a>
+      {m.status === 'new' ? (
+        <button type="button" className={buttonClass()} disabled={busy} onClick={() => mark('read', 'Marked as read.')}>Mark as read</button>
+      ) : (
+        <button type="button" className={buttonClass()} disabled={busy} onClick={() => mark('new', 'Marked as new.')}>Mark as new</button>
       )}
-    </div>
+      {m.status !== 'archived' && (
+        <button type="button" className={buttonClass()} disabled={busy} onClick={() => mark('archived', 'Message archived.')}>Archive</button>
+      )}
+      <button type="button" className={buttonClass('danger', 'border-transparent sm:ml-auto')} disabled={busy} onClick={remove}>Delete</button>
+    </>
+  );
+}
+
+export default function MessagesPage() {
+  return (
+    <ReviewQueue
+      config={CONFIG}
+      row={(m) => (
+        <>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate font-semibold">{m.name}</span>
+            <span className="flex-none text-sm text-dash-muted">{formatAge(m.createdAt)}</span>
+          </span>
+          {m.subject && <span className="block truncate">{m.subject}</span>}
+          <span className="line-clamp-2 break-words text-dash-muted">{m.message}</span>
+        </>
+      )}
+      details={(m) => <Message message={m} />}
+      footer={(m, actions) => <Actions message={m} actions={actions} />}
+    />
   );
 }
