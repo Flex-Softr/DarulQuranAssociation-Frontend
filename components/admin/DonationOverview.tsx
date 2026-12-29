@@ -7,7 +7,8 @@ import { getAllDonationCategories } from '../../services/donationCategories';
 import { getAllDonations, type Donation } from '../../services/donations';
 import { formatFund, formatTaka, formatWhen } from '../../lib/dashboardFormat';
 import { cn } from '../../lib/utils';
-import { Panel, Skeleton, StatusChip, buttonClass } from './ui';
+import { DonationStatusChips } from './donations/DonationDetails';
+import { Panel, Skeleton, buttonClass } from './ui';
 
 const MONTHS_SHOWN = 6;
 /** The API returns at most 100 a page; stop here so a busy month stays quick to load */
@@ -50,6 +51,7 @@ async function load(): Promise<Data> {
 
   const byFund = new Map<string, number>();
   for (const donation of [firstPage, ...rest].flatMap((page) => listOf(page.data))) {
+    if (donation.isTest) continue;
     byFund.set(donation.purpose, (byFund.get(donation.purpose) ?? 0) + (donation.amount || 0));
   }
   const sorted = [...byFund].sort((a, b) => b[1] - a[1]).map(([key, amount]) => ({ key, title: formatFund(key, titles), amount }));
@@ -162,13 +164,15 @@ export default function DonationOverview({ attention }: { attention: ReactNode }
                 {data.latest.map((donation, i) => (
                   <li key={donation.id || donation.tran_id || i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t border-dash-line px-5 py-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_96px_112px]">
                     <div className="min-w-0 leading-snug">
-                      <div className="truncate font-semibold">{donation.name || donation.contact}</div>
+                      <Link href={`/dashboard/donations?q=${encodeURIComponent(donation.tran_id ?? donation.contact)}` as Route} className="block truncate font-semibold hover:text-brand hover:underline">
+                        {donation.name || donation.contact}
+                      </Link>
                       <div className="truncate text-sm text-dash-muted">{formatWhen(donation.createdAt)}</div>
                     </div>
                     <div className="hidden min-w-0 truncate sm:block">{formatFund(donation.purpose, data.titles)}</div>
                     <div className="flex flex-col items-end gap-1 sm:contents">
                       <span className="whitespace-nowrap text-right font-bold">{formatTaka(donation.amount)}</span>
-                      <StatusChip tone="good">Completed</StatusChip>
+                      <DonationStatusChips donation={donation} />
                     </div>
                   </li>
                 ))}
