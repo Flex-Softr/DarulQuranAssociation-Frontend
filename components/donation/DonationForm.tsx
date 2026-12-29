@@ -5,12 +5,8 @@ import Input from '../../components/ui/Input';
 import Select, { SelectOption } from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import { useI18n } from '../../components/i18n/LanguageProvider';
-import {
-  DonationCachePayload,
-  SSL_COMMERZ_REDIRECT_URL,
-  storeDonationPayload,
-} from '../../lib/donationPayment';
-import config from '../../config';
+import { startDonation } from '../../lib/donationPayment';
+import GatewaySelect, { useGateways } from './GatewaySelect';
 
 export type DonationFormProps = {
   purposes?: ReadonlyArray<SelectOption>;
@@ -88,6 +84,8 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
   const selectedLabel = displayPurposes.find((opt) => opt.value === purpose)?.label || t('selectFundPlaceholder');
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState('');
+  const { gateways, gateway, setGateway, unavailable } = useGateways();
 
   // Validate contact field: either 7-14 digits or valid email
   const validateContact = React.useCallback((contactValue: string): string | null => {
@@ -118,19 +116,7 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
     }
   }, [t]);
 
-  const buildGatewayUrl = React.useCallback(
-    (amountNumber: number, purposeValue: string) => {
-      const paymentUrl = new URL(SSL_COMMERZ_REDIRECT_URL);
-      paymentUrl.searchParams.set('amount', amountNumber.toFixed(2));
-      if (purposeValue) {
-        paymentUrl.searchParams.set('purpose', purposeValue);
-      }
-      return paymentUrl.toString();
-    },
-    [],
-  );
-
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     if (!purpose || !contact || !amount) return;
@@ -146,31 +132,25 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
       return;
     }
 
+    if (unavailable) return;
+    if (gateway === 'paystation' && !Number.isInteger(amountNumber)) {
+      setSubmitError(t('wholeTakaOnly'));
+      return;
+    }
+
     setIsSubmitting(true);
+    setSubmitError('');
     try {
-      const payload: DonationCachePayload = {
+      await startDonation({
         purpose,
         contact: contact.trim(),
         amount: amountNumber,
         purposeLabel: selectedLabel,
-      };
-      // Store payload before redirecting to payment gateway
-      storeDonationPayload(payload);
-      fetch(`${config.api.baseUrl}/donations`,{
-        method: "POST",
-        headers: {"content-type": "application/json"},
-        body: JSON.stringify(payload)
-      })
-      .then((res) => res.json())
-      .then((result) => {
-       // console.log(result);
-        window.location.replace(result.data.url);
-      })
-
+        gateway,
+      });
     } catch (error) {
       console.error('Error preparing payment redirect:', error);
-      window.location.href = '/payment/fail';
-    } finally {
+      setSubmitError(t('paymentStartFailed'));
       setIsSubmitting(false);
     }
   };
@@ -202,7 +182,7 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
       <h2 className="relative z-10 text-center text-2xl sm:text-4xl font-bold text-white mb-6 drop-shadow-lg">
         {t('makeDonation')}
       </h2>
-      <form onSubmit={onSubmit} className="relative z-10 space-y-4 flex gap-5 flex-col lg:flex-row lg:items-center ">
+      <form onSubmit={onSubmit} className="relative z-10 space-y-4 flex gap-5 flex-col lg:flex-row lg:flex-wrap lg:items-center ">
         <div className='mt-4 flex-1'>
           <label htmlFor="purpose" className="block text-[18px] font-medium mb-2 text-white drop-shadow-md">
             {t('selectFund')} <span className="text-red-300">{t('required')}</span>
@@ -292,10 +272,16 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
           </div>
         {/* </div> */}
         
+        {/* Above the button on phones, on its own row below the fields on desktop */}
+        <div className="space-y-3 lg:order-last lg:basis-full empty:hidden">
+          <GatewaySelect gateways={gateways} value={gateway} onChange={setGateway} onDark />
+          {submitError && <p role="alert" className="text-lg text-red-200 drop-shadow-md">{submitError}</p>}
+        </div>
+
         <div className="pt-2">
           <Button 
             type="submit" 
-            disabled={isSubmitting}
+            disabled={isSubmitting || unavailable}
             className="w-full mt-4 px-4 py-6 text-xl font-semibold bg-white text-black hover:bg-white/90 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (t('submitting') || 'Submitting...') : t('donate')}

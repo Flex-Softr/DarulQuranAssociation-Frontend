@@ -1,8 +1,10 @@
+import config from '../config';
+import type { GatewayKey } from '../services/paymentGateways';
+
 export const DONATION_PAYMENT_STORAGE_KEY = 'dq:pendingDonation';
-export const SSL_COMMERZ_REDIRECT_URL =
-  'https://pay.sslcommerz.com/fc465790f2d4b448918839f798ccd6823911bd98';
 
 export type DonationCachePayload = {
+  gateway?: GatewayKey;
   purpose?: string;
   contact?: string;
   amount?: number;
@@ -42,4 +44,17 @@ export const clearDonationPayload = (): void => {
 
 export const VALID_SSL_STATUSES = new Set(['VALID', 'VALIDATED', 'SUCCESS']);
 
-
+/** Create the donation and send the browser to the gateway's checkout page. Throws on failure. */
+export const startDonation = async (payload: DonationCachePayload): Promise<void> => {
+  storeDonationPayload(payload);
+  const res = await fetch(`${config.api.baseUrl}/donations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const result = await res.json();
+  if (!res.ok || !result?.data?.url) {
+    throw new Error(result?.message || 'No payment URL in response');
+  }
+  window.location.assign(result.data.url);
+};

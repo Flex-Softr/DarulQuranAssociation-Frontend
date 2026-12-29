@@ -506,6 +506,13 @@ const DICT: Dictionary = {
   paymentFailEmail: { bn: 'ইমেইল', en: 'Email', ar: 'البريد الإلكتروني' },
   paymentFailOperatingHours: { bn: '(সকাল ৯ টা - সন্ধ্যা ৭ টা; শুক্রবার ব্যতীত)', en: '(9 AM - 7 PM; excluding Friday)', ar: '(9 صباحاً - 7 مساءً؛ باستثناء الجمعة)' },
   
+  paymentPendingTitle: { bn: 'পেমেন্ট যাচাই করা হচ্ছে', en: 'Payment is being verified', ar: 'جارٍ التحقق من الدفع' },
+  paymentPendingMessage: { bn: 'গেটওয়ে থেকে এখনো চূড়ান্ত ফলাফল আসেনি। টাকা কেটে নেওয়া হলে আবার পেমেন্ট করবেন না, নিচের ট্রানজেকশন আইডি দিয়ে আমাদের সাথে যোগাযোগ করুন।', en: 'The gateway has not sent a final result yet. If money was deducted, do not pay again; contact us with the transaction ID below.', ar: 'لم ترسل بوابة الدفع النتيجة النهائية بعد. إذا تم خصم المبلغ فلا تدفع مرة أخرى، وتواصل معنا برقم المعاملة أدناه.' },
+  chooseGateway: { bn: 'পেমেন্ট গেটওয়ে বাছাই করুন', en: 'Choose a payment gateway', ar: 'اختر بوابة الدفع' },
+  noGatewayAvailable: { bn: 'অনলাইন পেমেন্ট এখন বন্ধ আছে। অনুগ্রহ করে পরে চেষ্টা করুন।', en: 'Online payment is unavailable right now. Please try again later.', ar: 'الدفع عبر الإنترنت غير متاح حالياً. يرجى المحاولة لاحقاً.' },
+  paymentStartFailed: { bn: 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন অথবা অন্য গেটওয়ে বাছাই করুন।', en: 'Could not start the payment. Try again or choose another gateway.', ar: 'تعذر بدء الدفع. حاول مرة أخرى أو اختر بوابة أخرى.' },
+  wholeTakaOnly: { bn: 'PayStation-এ শুধু পূর্ণ টাকার পরিমাণ দেওয়া যায়।', en: 'PayStation accepts whole taka amounts only.', ar: 'تقبل PayStation المبالغ الصحيحة بالتاكا فقط.' },
+
   // Payment Success Page
   paymentSuccessProcessing: { bn: 'পেমেন্ট যাচাই করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...', en: 'Verifying payment, please wait...', ar: 'جاري التحقق من الدفع، يرجى الانتظار...' },
   paymentSuccessTitle: { bn: 'আলহামদুলিল্লাহ!', en: 'Alhamdulillah!', ar: 'الحمد لله!' },

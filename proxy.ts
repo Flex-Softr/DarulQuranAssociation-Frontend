@@ -20,6 +20,7 @@ const adminOnlyDashboardRoutes = [
   "/dashboard/users",
   "/dashboard/admin-users",
   "/dashboard/donations",
+  "/dashboard/payment-gateways",
   "/dashboard/members",
   "/dashboard/volunteers",
 ];

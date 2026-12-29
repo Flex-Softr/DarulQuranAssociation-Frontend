@@ -9,20 +9,30 @@ function PaymentFailContent(): React.ReactElement {
   const searchParams = useSearchParams();
   const { t } = useI18n();
 
-  const reason = searchParams.get('reason') || searchParams.get('status');
+  const isPending = searchParams.get('status') === 'pending';
   const transactionId = searchParams.get('tran_id') || searchParams.get('tranid');
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-8">
       <div className="max-w-xl w-full rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-extrabold text-red-600 mb-2">{t('paymentFailSorry')}</h1>
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">{t('paymentFailCancelled')}</h2>
+          {isPending ? (
+            <h1 className="text-2xl font-extrabold text-amber-600 mb-3">{t('paymentPendingTitle')}</h1>
+          ) : (
+            <>
+              <h1 className="text-3xl font-extrabold text-red-600 mb-2">{t('paymentFailSorry')}</h1>
+              <h2 className="text-2xl font-bold text-gray-900 mb-3">{t('paymentFailCancelled')}</h2>
+            </>
+          )}
           <p className="text-gray-700">
-            {t('paymentFailMessage')}
+            {t(isPending ? 'paymentPendingMessage' : 'paymentFailMessage')}
           </p>
+          {isPending && transactionId && (
+            <p className="mt-3 font-mono text-sm text-gray-900 break-all">{t('transactionId')}: {transactionId}</p>
+          )}
         </div>
 
+        {!isPending && (
         <div className="mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('paymentFailWhatToDo')}</h3>
           <div className="space-y-3 text-left">
@@ -52,6 +62,7 @@ function PaymentFailContent(): React.ReactElement {
             </div>
           </div>
         </div>
+        )}
 
         <div className="border-t border-gray-200 pt-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('paymentFailContact')}</h3>
