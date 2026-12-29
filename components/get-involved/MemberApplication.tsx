@@ -339,7 +339,7 @@ export default function MemberApplication({ embedded = false }: Props): React.Re
     }
   };
 
-  const BankAccountCard = () => (
+  const bankAccountCard = (
     <div className="rounded-2xl border border-emerald-50 bg-emerald-50/40 p-4 flex flex-col gap-2">
       <div className="flex items-start gap-4">
         <div className="h-16 w-16 rounded-full border border-emerald-200 bg-white flex items-center justify-center">
@@ -638,7 +638,7 @@ export default function MemberApplication({ embedded = false }: Props): React.Re
 
         {paymentMethod === 'bank_transfer' && (
           <div className="space-y-4 rounded-xl border border-emerald-100 p-4">
-            <BankAccountCard />
+            {bankAccountCard}
             <div>
               <label className="block text-sm font-medium mb-1">
                 {t('transactionReferenceId')} <span className="text-red-500">*</span>
@@ -687,7 +687,7 @@ export default function MemberApplication({ embedded = false }: Props): React.Re
 
         {paymentMethod === 'bank_deposit' && (
           <div className="space-y-4 rounded-xl border border-emerald-100 p-4">
-            <BankAccountCard />
+            {bankAccountCard}
             <div>
               <label className="block text-sm font-medium mb-1">
                 {t('uploadPaymentDocument')}{' '}
