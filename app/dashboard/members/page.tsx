@@ -72,6 +72,8 @@ export default function MembersPage(): React.ReactElement {
 	const [applications, setApplications] = useState<MemberApplication[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [searchTerm, setSearchTerm] = useState('');
+	// The term the list is filtered by; only changes when the search is submitted
+	const [appliedSearch, setAppliedSearch] = useState('');
 	const [currentPage, setCurrentPage] = useState(1);
 	const [statusFilter, setStatusFilter] = useState<'all' | 'pending_approval' | 'approved' | 'rejected'>('all');
 	const [paymentStatusFilter, setPaymentStatusFilter] = useState<'all' | 'pending' | 'completed' | 'pending_verification' | 'failed'>('all');
@@ -93,7 +95,7 @@ export default function MembersPage(): React.ReactElement {
 				status: statusFilter !== 'all' ? statusFilter : undefined,
 				paymentStatus: paymentStatusFilter !== 'all' ? paymentStatusFilter : undefined,
 				type: typeFilter !== 'all' ? typeFilter : undefined,
-				searchTerm: searchTerm || undefined,
+				searchTerm: appliedSearch || undefined,
 			});
 
 			if (response.success && response.data) {
@@ -110,7 +112,7 @@ export default function MembersPage(): React.ReactElement {
 		} finally {
 			setLoading(false);
 		}
-	}, [currentPage, searchTerm, statusFilter, paymentStatusFilter, typeFilter, pagination.itemsPerPage, t]);
+	}, [currentPage, appliedSearch, statusFilter, paymentStatusFilter, typeFilter, pagination.itemsPerPage, t]);
 
 	useEffect(() => {
 		loadApplications();
@@ -118,8 +120,13 @@ export default function MembersPage(): React.ReactElement {
 
 	const handleSearch = (e: React.FormEvent) => {
 		e.preventDefault();
+		const next = searchTerm.trim();
+		if (next === appliedSearch && currentPage === 1) {
+			loadApplications();
+			return;
+		}
 		setCurrentPage(1);
-		loadApplications();
+		setAppliedSearch(next);
 	};
 
 	const handleStatusChange = async (id: string, newStatus: 'pending_approval' | 'approved' | 'rejected') => {
@@ -257,7 +264,7 @@ export default function MembersPage(): React.ReactElement {
 					{ label: t('mobile'), value: application.mobile },
 					{ label: t('email'), value: application.email },
 					{ label: t('isOverseas'), value: application.isOverseas },
-					{ label: t('occupation'), value: application.district },
+					{ label: t('occupation'), value: application.occupation },
 					{ label: t('reference'), value: application.reference },
 					{ label: t('address'), value: application.address },
 				],

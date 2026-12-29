@@ -39,6 +39,8 @@ export default function VolunteersPage(): React.ReactElement {
 	const [applications, setApplications] = useState<VolunteerApplication[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [searchTerm, setSearchTerm] = useState('');
+	// The term the list is filtered by; only changes when the search is submitted
+	const [appliedSearch, setAppliedSearch] = useState('');
 	const [currentPage, setCurrentPage] = useState(1);
 	const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 	const [expandedRows, setExpandedRows] = useState<string[]>([]);
@@ -56,7 +58,7 @@ export default function VolunteersPage(): React.ReactElement {
 				page: currentPage,
 				limit: pagination.itemsPerPage,
 				status: statusFilter !== 'all' ? statusFilter : undefined,
-				searchTerm: searchTerm || undefined,
+				searchTerm: appliedSearch || undefined,
 			});
 
 			if (response.success && response.data) {
@@ -73,7 +75,7 @@ export default function VolunteersPage(): React.ReactElement {
 		} finally {
 			setLoading(false);
 		}
-	}, [currentPage, searchTerm, statusFilter, pagination.itemsPerPage, t]);
+	}, [currentPage, appliedSearch, statusFilter, pagination.itemsPerPage, t]);
 
 	useEffect(() => {
 		loadApplications();
@@ -81,8 +83,13 @@ export default function VolunteersPage(): React.ReactElement {
 
 	const handleSearch = (e: React.FormEvent) => {
 		e.preventDefault();
+		const next = searchTerm.trim();
+		if (next === appliedSearch && currentPage === 1) {
+			loadApplications();
+			return;
+		}
 		setCurrentPage(1);
-		loadApplications();
+		setAppliedSearch(next);
 	};
 
 	const handleStatusChange = async (id: string, newStatus: 'pending' | 'approved' | 'rejected') => {

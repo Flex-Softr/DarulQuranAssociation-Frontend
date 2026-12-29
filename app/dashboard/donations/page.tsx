@@ -22,9 +22,11 @@ export default function DonationsPage(): React.ReactElement {
   const [searchTerm, setSearchTerm] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  // Filters the list currently shows; only change on Search or Reset
+  const [applied, setApplied] = useState({ term: '', from: '', to: '' });
   const [expandedRows, setExpandedRows] = useState<string[]>([]);
 
-  const loadDonations = async (page?: number, limit?: number) => {
+  const loadDonations = async () => {
     setLoading(true);
     try {
       const params: {
@@ -36,18 +38,18 @@ export default function DonationsPage(): React.ReactElement {
         startDate?: string;
         endDate?: string;
       } = {
-        page: page ?? currentPage,
-        limit: limit ?? itemsPerPage,
+        page: currentPage,
+        limit: itemsPerPage,
       };
 
-      // Use search term - send to tran_id field
-      // Note: If backend needs to search across multiple fields (tran_id, contact, purpose),
-      // the backend controller should be updated to support OR logic or a general search parameter
-      if (searchTerm.trim()) {
-        params.tran_id = searchTerm.trim();
+      // Transaction IDs are 24 character hex strings; anything else is a phone or email
+      if (applied.term) {
+        if (/^[a-f0-9]{24}$/i.test(applied.term)) params.tran_id = applied.term.toLowerCase();
+        else params.contact = applied.term;
       }
-      if (startDate) params.startDate = startDate;
-      if (endDate) params.endDate = endDate;
+      // Whole local days, so donations made on the end date are included
+      if (applied.from) params.startDate = new Date(`${applied.from}T00:00:00`).toISOString();
+      if (applied.to) params.endDate = new Date(`${applied.to}T23:59:59.999`).toISOString();
 
       const response = await getAllDonations(params);
       if (response.success && response.data) {
@@ -88,13 +90,12 @@ export default function DonationsPage(): React.ReactElement {
   useEffect(() => {
     void loadDonations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, itemsPerPage]);
+  }, [currentPage, itemsPerPage, applied]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setCurrentPage(1);
-    // Use setTimeout to ensure state updates are applied before reloading
-    setTimeout(() => void loadDonations(1, itemsPerPage), 0);
+    setApplied({ term: searchTerm.trim(), from: startDate, to: endDate });
   };
 
   const handleReset = () => {
@@ -102,8 +103,7 @@ export default function DonationsPage(): React.ReactElement {
     setStartDate('');
     setEndDate('');
     setCurrentPage(1);
-    // Use setTimeout to ensure state updates are applied before reloading
-    setTimeout(() => void loadDonations(1, itemsPerPage), 0);
+    setApplied({ term: '', from: '', to: '' });
   };
 
   const formatDate = (dateString?: string) => {

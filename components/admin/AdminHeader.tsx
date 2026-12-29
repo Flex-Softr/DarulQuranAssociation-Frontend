@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Button from '../../components/ui/Button';
 import { removeClientToken, logoutRequest } from '../../lib/tokenUtils';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
@@ -104,11 +103,9 @@ export default function AdminHeader({ user }: AdminHeaderProps): React.ReactElem
             {open && (
               <div className="absolute right-0 mt-2 w-48 rounded-md border bg-white shadow-lg z-50">
                 <a href="/dashboard/profile" className="block px-3 py-2 hover:bg-gray-50">{t('updateProfile')}</a>
-                {/* <div className="px-3 py-2">
-                  <Button type="button" variant="secondary" className="w-full" onClick={handleLogout}>
-                    {t('logout')}
-                  </Button>
-                </div> */}
+                <button type="button" onClick={handleLogout} className="block w-full border-t px-3 py-2 text-left hover:bg-gray-50">
+                  {t('logout')}
+                </button>
               </div>
             )}
           </div>
