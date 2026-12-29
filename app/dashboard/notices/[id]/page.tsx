@@ -7,7 +7,7 @@ import { problems, required } from '../../../../components/admin/content/validat
 import { useLoad } from '../../../../hooks/useLoad';
 import { formatDay, toDateInput } from '../../../../lib/dashboardFormat';
 import { notices, type NoticeFields } from '../../../../services/adminContent';
-import type { Notice } from '../../../../services/notices';
+import type { Notice } from '../../../../types/content';
 
 const CONFIG = {
   path: '/dashboard/notices',

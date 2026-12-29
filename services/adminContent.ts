@@ -1,10 +1,9 @@
 import apiClient from '../lib/apiClient';
 import { loadAllPages } from '../lib/loadAllPages';
 import type { PaginationInfo } from '../types/pagination';
+import type { Blog, Notice } from '../types/content';
+import type { DonationCategory } from '../types/donationCategory';
 import type { Program } from '../types/program';
-import type { Blog } from './blogs/api';
-import type { DonationCategory } from './donationCategories';
-import type { Notice } from './notices';
 
 /** Website content as staff manage it. Every call throws an Error with the API's message when it fails. */
 

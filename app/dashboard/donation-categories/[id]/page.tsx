@@ -6,7 +6,7 @@ import SlugField, { followTitle } from '../../../../components/admin/content/Slu
 import { AmountsField, ListField, PictureField, Section, TextArea, TextField, VideoField, WebsiteCard } from '../../../../components/admin/content/fields';
 import { link, problems, required, webAddress } from '../../../../components/admin/content/validate';
 import { donationCategories, type CategoryFields } from '../../../../services/adminContent';
-import type { DonationCategory } from '../../../../services/donationCategories';
+import type { DonationCategory } from '../../../../types/donationCategory';
 
 const CONFIG = {
   path: '/dashboard/donation-categories',

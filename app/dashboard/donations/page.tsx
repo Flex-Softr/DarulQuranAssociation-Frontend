@@ -12,13 +12,13 @@ import { useUrlFilters } from '../../../hooks/useUrlFilters';
 import { formatFund, formatTaka, formatWhen } from '../../../lib/dashboardFormat';
 import { BUILT_IN_FUNDS } from '../../../lib/donationFunds';
 import { cn } from '../../../lib/utils';
-import { getAllDonationCategories } from '../../../services/donationCategories';
+import { donationCategories } from '../../../services/adminContent';
 import { searchDonations } from '../../../services/donations';
 
 /** Fund titles by slug, from the donation categories staff manage */
 const loadFunds = async () => {
-  const { data } = await getAllDonationCategories({ page: 1, limit: 100 });
-  return Object.fromEntries((data ?? []).filter((c) => c.slug).map((c) => [c.slug, c.title]));
+  const categories = await donationCategories.list();
+  return Object.fromEntries(categories.filter((c) => c.slug).map((c) => [c.slug, c.title]));
 };
 
 export default function DonationsPage() {

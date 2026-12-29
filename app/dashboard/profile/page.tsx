@@ -1,168 +1,137 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Button from '../../../components/ui/Button';
-import PasswordForms from '../../../components/profile/PasswordForms';
-import { User } from '../../../services/Users';
-import { updateMe } from '../../../services/Users/me';
-import { getCurrentUserProfile } from '../../../services/Users/me';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { Section, TextField } from '../../../components/admin/content/fields';
+import { problems } from '../../../components/admin/content/validate';
+import { LoadFailed } from '../../../components/admin/list';
+import { PageHeader, Panel, Skeleton, buttonClass } from '../../../components/admin/ui';
+import { useLoad } from '../../../hooks/useLoad';
+import { PASSWORD_HINT, nameProblem, passwordProblem, phoneProblem } from '../../../lib/accountRules';
+import { logoutRequest } from '../../../lib/tokenUtils';
+import { account } from '../../../services/account';
+import type { User } from '../../../services/Users';
 
-export default function AdminProfile(): React.ReactElement {
-  const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That was not saved. Try again.');
+
+const Failure = ({ children }: { children: string }) => (children ? <p role="alert" className="font-medium text-[#a3221b]">{children}</p> : null);
+
+function Details({ user, onSaved }: { user: User; onSaved: () => void }) {
+  const [fullName, setFullName] = useState(user.fullName);
+  const [phone, setPhone] = useState(user.phone ?? '');
+  const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [failure, setFailure] = useState('');
+
+  const found: { fullName?: string; phone?: string } = problems({
+    fullName: nameProblem(fullName),
+    // The API cannot remove a number once an account has it
+    phone: phone.trim() || user.phone ? phoneProblem(phone) : undefined,
   });
+  const errors = checked ? found : {};
+  const changed = fullName.trim() !== user.fullName || phone.trim() !== (user.phone ?? '');
 
-  useEffect(() => {
-    const fetchUserProfile = async () => {
-      try {
-        const response = await getCurrentUserProfile();
-
-        if (response.success && response.data) {
-          setUser(response.data);
-          setFormData({
-            fullName: response.data.fullName || '',
-            email: response.data.email || '',
-            phone: response.data.phone || '',
-          });
-        } else {
-          toast.error(response.message || 'Failed to load profile');
-        }
-      } catch (error) {
-        toast.error('Failed to load profile');
-      }
-    };
-
-    fetchUserProfile();
-  }, []);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    
-    if (!user) {
-      toast.error('User data not loaded');
-      return;
-    }
-
-    setLoading(true);
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setChecked(true);
+    setFailure('');
+    if (Object.keys(found).length) return;
+    setBusy(true);
     try {
-      const updateData: { fullName?: string; phone?: string } = {};
-      
-      if (formData.fullName !== user.fullName) {
-        updateData.fullName = formData.fullName;
-      }
-      
-      if (formData.phone !== user.phone) {
-        updateData.phone = formData.phone;
-      }
-
-      // Only update if there are changes
-      if (Object.keys(updateData).length === 0) {
-        toast.info('No changes to save');
-        setLoading(false);
-        return;
-      }
-    //  console.log(updateData);
-    //  console.log(user._id);
-    //  console.log(user);
-      // Use the self-service endpoint (PUT /users/:id is admin-only)
-      const response = await updateMe(updateData);
-      
-      if (response.success) {
-        toast.success(response.message || 'Profile updated successfully');
-        // Update local user state with the response data
-        if (response.data) {
-          setUser(response.data);
-        }
-      } else {
-        toast.error(response.message || 'Failed to update profile');
-      }
+      await account.update({ fullName: fullName.trim(), ...(phone.trim() && { phone: phone.trim() }) });
+      toast.success('Your details were saved.');
+      onSaved();
     } catch (error) {
-      toast.error('Failed to update profile');
+      setFailure(messageOf(error));
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
-  };
-
-  const handleReset = () => {
-    if (user) {
-      setFormData({
-        fullName: user.fullName || '',
-        email: user.email || '',
-        phone: user.phone || '',
-      });
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Profile info */}
-      <div className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h2 className="text-lg font-semibold mb-3">Profile Information</h2>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
-            <input
-              name="fullName"
-              className="w-full rounded-lg border px-3 py-2"
-              placeholder="Admin Name"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input
-              type="email"
-              name="email"
-              className="w-full rounded-lg border px-3 py-2 bg-gray-100 cursor-not-allowed"
-              placeholder="admin@example.com"
-              value={formData.email}
-              disabled
-              readOnly
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Phone</label>
-            <input
-              name="phone"
-              className="w-full rounded-lg border px-3 py-2"
-              placeholder="01xxxxxxxxx"
-              value={formData.phone}
-              onChange={handleChange}
-            />
-          </div>
-          
-          <div className="md:col-span-2 flex justify-end gap-2 mt-2">
-            <Button variant="secondary" type="button" onClick={handleReset} disabled={loading}>
-              Reset
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
-        </form>
-      </div>
+    <Section title="Your details">
+      <form noValidate onSubmit={save} className="flex flex-col gap-5">
+        <TextField label="Full name" autoComplete="name" value={fullName} error={errors.fullName} onChange={setFullName} />
+        <TextField label="Phone" type="tel" autoComplete="tel" optional={!user.phone} value={phone} error={errors.phone} onChange={setPhone} />
+        <div>
+          <p className="font-medium">Email</p>
+          <p className="break-all">{user.email || 'None'}</p>
+          <p className="text-sm text-dash-muted">An admin can change it under Users and roles.</p>
+        </div>
+        <Failure>{failure}</Failure>
+        <button type="submit" className={buttonClass('solid', 'self-start')} disabled={busy || !changed}>{busy ? 'Saving…' : 'Save details'}</button>
+      </form>
+    </Section>
+  );
+}
 
-      {/* Password update */}
-      <div>
-        <PasswordForms mode="change" />
+function Password() {
+  const router = useRouter();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [again, setAgain] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [failure, setFailure] = useState('');
+
+  const found: { current?: string; next?: string; again?: string } = problems({
+    current: current ? undefined : 'Write your current password.',
+    next: passwordProblem(next) ?? (next === current ? 'Choose a password that is not the current one.' : undefined),
+    again: again === next ? undefined : 'The two new passwords are not the same.',
+  });
+  const errors = checked ? found : {};
+  const type = visible ? 'text' : 'password';
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setChecked(true);
+    setFailure('');
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      await account.changePassword(current, next);
+      toast.success('Your password was changed. Sign in with the new one.');
+      await logoutRequest();
+      router.push('/login');
+    } catch (error) {
+      setFailure(messageOf(error));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section title="Password" description="After a change you are signed out everywhere and sign in again.">
+      <form noValidate onSubmit={save} className="flex flex-col gap-5">
+        <TextField label="Current password" type={type} autoComplete="current-password" value={current} error={errors.current} onChange={setCurrent} />
+        <TextField label="New password" type={type} autoComplete="new-password" value={next} error={errors.next} hint={errors.next ? undefined : PASSWORD_HINT} onChange={setNext} />
+        <TextField label="New password again" type={type} autoComplete="new-password" value={again} error={errors.again} onChange={setAgain} />
+        <label className="flex min-h-11 w-fit items-center gap-2.5">
+          <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} className="h-5 w-5 accent-brand" /> Show passwords
+        </label>
+        <Failure>{failure}</Failure>
+        <button type="submit" className={buttonClass('solid', 'self-start')} disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>
+      </form>
+    </Section>
+  );
+}
+
+export default function ProfilePage() {
+  const { data: user, failed, reload } = useLoad(account.get);
+  return (
+    <div className="flex max-w-5xl flex-col gap-5">
+      <PageHeader title="Your profile" />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {failed ? (
+          <Panel><LoadFailed what="Your details" onRetry={reload} /></Panel>
+        ) : user ? (
+          <Details user={user} onSaved={reload} />
+        ) : (
+          <Panel className="flex flex-col gap-4 p-6"><Skeleton className="h-7 w-40" /><Skeleton className="h-11" /><Skeleton className="h-11" /></Panel>
+        )}
+        <Password />
       </div>
     </div>
   );
 }
-
-

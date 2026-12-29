@@ -18,7 +18,6 @@ const publicRoutes = [
 // Dashboard sections only admins may open (their backend APIs are admin-only)
 const adminOnlyDashboardRoutes = [
   "/dashboard/users",
-  "/dashboard/admin-users",
   "/dashboard/donations",
   "/dashboard/payment-gateways",
   "/dashboard/members",

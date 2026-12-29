@@ -6,7 +6,7 @@ import { PictureField, PicturesField, Section, TextArea, TextField, WebsiteCard 
 import { problems, required } from '../../../../components/admin/content/validate';
 import { formatDay, toDateInput } from '../../../../lib/dashboardFormat';
 import { posts, type PostFields } from '../../../../services/adminContent';
-import type { Blog } from '../../../../services/blogs/api';
+import type { Blog } from '../../../../types/content';
 
 const CONFIG = {
   path: '/dashboard/blogs',

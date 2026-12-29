@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { getAllDonationCategories } from '../../services/donationCategories';
+import { donationCategories } from '../../services/adminContent';
 import { getAllDonations, type Donation } from '../../services/donations';
 import { formatFund, formatTaka, formatWhen } from '../../lib/dashboardFormat';
 import { cn } from '../../lib/utils';
@@ -38,14 +38,14 @@ async function load(): Promise<Data> {
     thisMonth(1),
     getAllDonations({ page: 1, limit: 5 }),
     // Only used for nicer fund names
-    getAllDonationCategories({ page: 1, limit: 100 }).catch(() => null),
+    donationCategories.list().catch(() => []),
   ]);
 
   const pages = firstPage.pagination?.totalPages ?? 1;
   const rest = await Promise.all(Array.from({ length: Math.min(pages, MAX_PAGES) - 1 }, (_, i) => thisMonth(i + 2)));
 
   const titles: Record<string, string> = {};
-  for (const category of categories?.data ? [categories.data].flat() : []) {
+  for (const category of categories) {
     if (category.slug) titles[category.slug] = category.title;
   }
 
