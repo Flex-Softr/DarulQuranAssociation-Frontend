@@ -57,8 +57,13 @@ export const updateProgram = async (
   const formData = new FormData();
   Object.entries(payload).forEach(([key, value]) => {
     if (key === 'media' || key === 'thumbnail') return;
-    if (value === undefined || value === null) return;
-    formData.append(key, String(value));
+    if (value === undefined) return;
+    if (Array.isArray(value)) {
+      // String(array) joins with commas, which split items containing a comma and lost emptied lists
+      formData.append(key, JSON.stringify(value));
+      return;
+    }
+    formData.append(key, value === null ? '' : String(value));
   });
 
   if (thumbIsFile) {

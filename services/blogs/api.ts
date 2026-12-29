@@ -112,11 +112,12 @@ export const updateBlog = async (
   const mustUseFormData = thumbIsFile || newImageFiles.length > 0;
 
   if (!mustUseFormData) {
-    // JSON branch: send keep list as both images and existingImages for backend compatibility
+    // JSON branch: send the list of images to keep
     const jsonPayload: Record<string, unknown> = { ...payload };
     if (jsonPayload.images !== undefined) {
-      jsonPayload.images = existingImages;
-      (jsonPayload as any).existingImages = existingImages;
+      // Stored images are relative paths; the backend reads the keep-list from existingImages only
+      delete jsonPayload.images;
+      jsonPayload.existingImages = existingImages;
     }
     const { data } = await apiClient.put(`/blogs/${id}`, jsonPayload);
     return unwrap<Blog>(data);

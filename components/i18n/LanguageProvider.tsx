@@ -1034,6 +1034,33 @@ const DICT: Dictionary = {
   programIdMissing: { bn: 'প্রোগ্রাম আইডি অনুপস্থিত', en: 'Program ID is missing', ar: 'معرف البرنامج مفقود' },
   failedToLoadProgram: { bn: 'প্রোগ্রামের তথ্য লোড করতে ব্যর্থ', en: 'Failed to load program data', ar: 'فشل تحميل بيانات البرنامج' },
   
+  // Dashboard and profile labels
+  areYouSureYouWantToUpdate: { bn: 'আপনি কি নিশ্চিতভাবে আপডেট করতে চান', en: 'Are you sure you want to update', ar: 'هل أنت متأكد أنك تريد تحديث' },
+  categoryCreated: { bn: 'বিভাগ তৈরি হয়েছে', en: 'Category created successfully', ar: 'تم إنشاء الفئة بنجاح' },
+  categoryDeleted: { bn: 'বিভাগ মুছে ফেলা হয়েছে', en: 'Category deleted successfully', ar: 'تم حذف الفئة بنجاح' },
+  categoryTitle: { bn: 'বিভাগের নাম', en: 'Category title', ar: 'عنوان الفئة' },
+  categoryUpdated: { bn: 'বিভাগ আপডেট হয়েছে', en: 'Category updated successfully', ar: 'تم تحديث الفئة بنجاح' },
+  confirm: { bn: 'নিশ্চিত করুন', en: 'Confirm', ar: 'تأكيد' },
+  confirmUpdate: { bn: 'আপডেট নিশ্চিত করুন', en: 'Confirm Update', ar: 'تأكيد التحديث' },
+  current: { bn: 'বর্তমান', en: 'Current', ar: 'الحالي' },
+  deleteCategoryConfirm: { bn: 'আপনি কি এই বিভাগটি মুছে ফেলতে চান?', en: 'Are you sure you want to delete this category?', ar: 'هل أنت متأكد أنك تريد حذف هذه الفئة؟' },
+  donationId: { bn: 'অনুদান আইডি', en: 'Donation ID', ar: 'معرف التبرع' },
+  donationInformation: { bn: 'অনুদানের তথ্য', en: 'Donation Information', ar: 'معلومات التبرع' },
+  donationsList: { bn: 'অনুদানের তালিকা', en: 'Donations List', ar: 'قائمة التبرعات' },
+  endDate: { bn: 'শেষের তারিখ', en: 'End Date', ar: 'تاريخ الانتهاء' },
+  gatewayData: { bn: 'পেমেন্ট গেটওয়ের তথ্য', en: 'Payment Gateway Data', ar: 'بيانات بوابة الدفع' },
+  isRequired: { bn: 'আবশ্যক', en: 'is required', ar: 'مطلوب' },
+  manageDonations: { bn: 'সব অনুদান দেখুন', en: 'View all completed donations', ar: 'عرض جميع التبرعات المكتملة' },
+  mobile: { bn: 'মোবাইল', en: 'Mobile', ar: 'الجوال' },
+  noDonationsFound: { bn: 'কোনো অনুদান পাওয়া যায়নি', en: 'No donations found', ar: 'لم يتم العثور على تبرعات' },
+  perPage: { bn: 'প্রতি পৃষ্ঠায়', en: 'per page', ar: 'لكل صفحة' },
+  searchDonations: { bn: 'ট্রানজেকশন আইডি, ফোন বা ইমেইল দিয়ে খুঁজুন', en: 'Search by transaction ID, phone or email', ar: 'ابحث برقم المعاملة أو الهاتف أو البريد الإلكتروني' },
+  show: { bn: 'দেখান', en: 'Show', ar: 'عرض' },
+  startDate: { bn: 'শুরুর তারিখ', en: 'Start Date', ar: 'تاريخ البدء' },
+  totalAmount: { bn: 'মোট পরিমাণ', en: 'Total Amount', ar: 'المبلغ الإجمالي' },
+  transactionDetails: { bn: 'লেনদেনের বিবরণ', en: 'Transaction Details', ar: 'تفاصيل المعاملة' },
+  updatedAt: { bn: 'আপডেটের তারিখ', en: 'Updated At', ar: 'تاريخ التحديث' },
+
   // Users
   manageAllUsers: { bn: 'সিস্টেমের সমস্ত ব্যবহারকারী পরিচালনা', en: 'Manage all users in the system', ar: 'إدارة جميع المستخدمين في النظام' },
   searchByEmail: { bn: 'ইমেইল দিয়ে অনুসন্ধান করুন...', en: 'Search by email...', ar: 'ابحث بالبريد الإلكتروني...' },
@@ -1220,6 +1247,27 @@ export default function LanguageProvider({ children }: { children: React.ReactNo
       {children}
     </I18nContext.Provider>
   );
+}
+
+/**
+ * Pins everything inside to English, whatever language the visitor picked on the
+ * public site. Used by the dashboard, which is English only.
+ */
+export function EnglishOnly({ children }: { children: React.ReactNode }) {
+  const parent = React.useContext(I18nContext);
+  if (!parent) throw new Error('EnglishOnly must be used within LanguageProvider');
+  const { t: parentT, setLang } = parent;
+  const value = React.useMemo(
+    () => ({
+      lang: 'en' as Lang,
+      setLang,
+      t: ((key, overrideLang) => parentT(key, overrideLang ?? 'en')) as TranslateFunction,
+    }),
+    // parentT is recreated on every render but always reads the same dictionary
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n() {

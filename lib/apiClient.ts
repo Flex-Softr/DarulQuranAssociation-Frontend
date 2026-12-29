@@ -59,7 +59,16 @@ apiClient.interceptors.response.use(
     }
 
     if (error.response) {
-      const message = error.response.data?.message ?? error.message;
+      const base = error.response.data?.message ?? error.message;
+      // Say which field was rejected instead of only "Validation failed"
+      const details = error.response.data?.details;
+      const reasons = Array.isArray(details)
+        ? details
+            .slice(0, 3)
+            .map((d: { path?: string; message?: string }) => [d?.path, d?.message].filter(Boolean).join(': '))
+            .filter(Boolean)
+        : [];
+      const message = reasons.length > 0 ? `${base} (${reasons.join('; ')})` : base;
       return Promise.reject(new Error(message));
     }
     if (error.request) {
