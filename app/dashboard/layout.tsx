@@ -1,7 +1,5 @@
-import Sidebar from '../../components/admin/Sidebar';
-import AdminHeader from '../../components/admin/AdminHeader';
-import ConfirmDialogProvider from '../../components/common/ConfirmDialogProvider';
-import { EnglishOnly } from '../../components/i18n/LanguageProvider';
+import './dashboard.css';
+import DashboardShell from '../../components/admin/DashboardShell';
 import { getCurrentUser } from '../../services/AuthService/server';
 import { redirect } from 'next/navigation';
 
@@ -26,20 +24,5 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/profile');
   }
 
-  return (
-    <EnglishOnly>
-    <div lang="en" dir="ltr" className="min-h-screen grid grid-cols-[auto_minmax(0,1fr)]">
-      <Sidebar role={role} />
-      <div className="bg-gray-50 min-h-screen flex flex-col">
-        <AdminHeader user={{ identifier, role }} />
-        <ConfirmDialogProvider>
-          <main className="p-4 md:p-6 flex-1">
-            {children}
-          </main>
-        </ConfirmDialogProvider>
-      </div>
-    </div>
-    </EnglishOnly>
-  );
+  return <DashboardShell user={{ identifier, role }}>{children}</DashboardShell>;
 }
-

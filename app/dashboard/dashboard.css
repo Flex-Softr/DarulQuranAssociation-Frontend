@@ -1,0 +1,83 @@
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/bengali-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+964-965, U+980-9FB, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/bengali-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+964-965, U+980-9FB, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/bengali-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+964-965, U+980-9FB, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/bengali-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+964-965, U+980-9FB, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind/latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A1-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+/* Everything under .dash is the staff dashboard; the public site is not affected */
+.dash {
+  font-family: 'Hind Siliguri', 'NotoSerifBengali', system-ui, sans-serif;
+  color: #14241c;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* globals.css paints every <option> green for the hero form */
+.dash select option,
+.dash select option:hover {
+  background-color: #fff;
+  color: #14241c;
+}
+
+.dash :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #eb9530;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

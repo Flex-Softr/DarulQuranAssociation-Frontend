@@ -115,7 +115,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
     return (
       <div
         className={cn(
-          'fixed inset-0 z-50 flex items-center justify-center px-4',
+          'dash fixed inset-0 z-50 flex items-center justify-center px-4',
           'bg-black/50 backdrop-blur-sm',
         )}
         role="dialog"

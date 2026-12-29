@@ -34,8 +34,10 @@ export async function sendContactMessage(input: ContactMessageInput): Promise<{ 
 }
 
 /** Admin/editor: list messages */
-export async function getContactMessages(page = 1, limit = 20) {
-  const { data } = await apiClient.get(`/contact?page=${page}&limit=${limit}`);
+export async function getContactMessages(page = 1, limit = 20, status?: ContactMessage['status']) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (status) query.set('status', status);
+  const { data } = await apiClient.get(`/contact?${query.toString()}`);
   return data as {
     success: boolean;
     data: ContactMessage[];
