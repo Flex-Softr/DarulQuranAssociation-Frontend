@@ -136,3 +136,97 @@ export const donationCategories = {
     return saved;
   },
 };
+
+export type GalleryItem = { id: string; title: string; media: string; category: string; type: 'image' | 'video'; createdAt?: string };
+
+export type GalleryFields = {
+  type: 'image' | 'video';
+  title: string;
+  category: string;
+  /** Several when adding, exactly one when editing */
+  pictures: Picture[];
+  video: string;
+};
+
+export type GalleryCategory = { id: string; title: string };
+
+export const galleryCategories = resource<GalleryCategory, { title: string }>('/gallery-category', (input) => input, '/gallery-category/admin');
+
+const galleryItems = resource<GalleryItem, Omit<GalleryFields, 'pictures' | 'video'> & { media?: Picture }>(
+  '/gallery',
+  ({ media, ...fields }) => {
+    const form = toFormData(fields, {});
+    if (media) form.append('media', media);
+    return form;
+  },
+  '/gallery/admin'
+);
+
+/** Pictures already sent, so trying again after a failure halfway does not add them twice */
+const sent = new WeakSet<File>();
+
+export const gallery = {
+  ...galleryItems,
+  save: async (id: string | undefined, { pictures, video, ...fields }: GalleryFields): Promise<void> => {
+    const category = fields.category.trim();
+    const known = await galleryCategories.list();
+    if (!known.some((item) => item.title === category)) await galleryCategories.save(undefined, { title: category });
+
+    if (fields.type === 'video') await galleryItems.save(id, { ...fields, media: video });
+    // The API keeps the picture of an existing item when none is sent
+    else if (id) await galleryItems.save(id, { ...fields, media: pictures[0] instanceof File ? pictures[0] : undefined });
+    else {
+      const files = pictures.filter((picture): picture is File => picture instanceof File && !sent.has(picture));
+      // Last first, because the website shows the newest first
+      for (const [i, media] of files.reverse().entries()) {
+        try {
+          await galleryItems.save(undefined, { ...fields, media });
+          sent.add(media);
+        } catch (error) {
+          if (!i) throw error;
+          throw new Error(`${i} of ${files.length} pictures were added. Press the button again to add the rest.`);
+        }
+      }
+    }
+  },
+  /** Items hold their category's name, so renaming a category has to rename it on each of them */
+  renameCategory: async (category: GalleryCategory, title: string): Promise<void> => {
+    await galleryCategories.save(category.id, { title });
+    const items = (await galleryItems.list()).filter((item) => item.category === category.title);
+    for (const item of items) await apiClient.put(`/gallery/${item.id}`, { category: title });
+  },
+};
+
+export type HeroSlide = { id: string; image: string; title?: string; description?: string; order?: number; isActive?: boolean };
+
+export type HeroFields = { image: Picture | ''; title: string; description: string };
+
+const slides = resource<HeroSlide, HeroFields & { order?: number }>(
+  '/hero-images',
+  ({ image, title, description, order }) => {
+    const form = toFormData({ title: clearable(title), description: clearable(description), order }, {});
+    if (image instanceof File) form.append('image', image);
+    return form;
+  },
+  '/hero-images/admin'
+);
+
+export const heroSlides = {
+  ...slides,
+  save: async (id: string | undefined, input: HeroFields): Promise<HeroSlide> => {
+    if (id) return slides.save(id, input);
+    // A new slide goes last
+    const order = Math.max(-1, ...(await slides.list()).map((slide) => slide.order ?? 0)) + 1;
+    return slides.save(undefined, { ...input, order });
+  },
+  // As JSON, because the API reads any text, "false" included, as yes
+  setVisible: async (id: string, isActive: boolean): Promise<void> => {
+    await apiClient.put(`/hero-images/${id}`, { isActive });
+  },
+  /** Saves the order the slides are given in */
+  arrange: async (ordered: HeroSlide[]): Promise<void> => {
+    for (const [order, slide] of ordered.entries()) {
+      if (slide.order !== order) await apiClient.put(`/hero-images/${slide.id}`, { order });
+    }
+  },
+};

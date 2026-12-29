@@ -23,7 +23,7 @@ const ADD = [
   { label: 'Program', href: '/dashboard/programs/new' },
   { label: 'Activity', href: '/dashboard/blogs/new' },
   { label: 'Notice', href: '/dashboard/notices/new' },
-  { label: 'Gallery photo', href: '/dashboard/gallery?new=1' },
+  { label: 'Gallery photo', href: '/dashboard/gallery/new' },
 ];
 
 function Attention({ isAdmin }: { isAdmin: boolean }) {

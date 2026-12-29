@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, X } from 'lucide-react';
 import { getImageUrl } from '../../../lib/imageUtils';
+import { getYouTubeId, youTubeThumbnail } from '../../../lib/youtube';
 import { prepareImage } from '../../../lib/prepareImage';
 import { cn } from '../../../lib/utils';
 import type { Picture } from '../../../services/adminContent';
@@ -309,10 +310,8 @@ export function PicturesField({ label, hint, error, optional, values, onChange, 
   );
 }
 
-const youTubeId = (url: string) => url.match(/(?:youtu\.be\/|\/embed\/|[?&]v=)([\w-]{11})(?![\w-])/)?.[1];
-
 export function VideoField({ value, onChange, error }: { value: string; onChange: (value: string) => void; error?: string }) {
-  const video = youTubeId(value);
+  const video = getYouTubeId(value);
   return (
     <div className="flex flex-wrap items-start gap-4">
       <div className="flex-[1_1_300px]">
@@ -322,15 +321,14 @@ export function VideoField({ value, onChange, error }: { value: string; onChange
           inputMode="url"
           placeholder="https://www.youtube.com/watch?v=…"
           value={value}
-          // The website only plays ordinary video addresses
-          onChange={(link) => onChange(link.trim().replace(/^.*youtube\.com\/shorts\/([\w-]{11}).*$/, 'https://www.youtube.com/watch?v=$1'))}
+          onChange={(link) => onChange(link.trim())}
           error={error}
           hint={value && !video && !error ? 'This does not look like a YouTube video, so the website will not show it.' : undefined}
         />
       </div>
       {video && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`https://img.youtube.com/vi/${video}/mqdefault.jpg`} alt="" className="h-28 rounded-lg border border-dash-line" />
+        <img src={youTubeThumbnail(video)} alt="" className="h-28 rounded-lg border border-dash-line" />
       )}
     </div>
   );
