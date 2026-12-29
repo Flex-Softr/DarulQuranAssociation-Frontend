@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { PUBLIC_STRINGS } from './publicStrings';
+import { DEFAULT_LANG } from '../../lib/lang';
 
 export type Lang = 'bn' | 'en' | 'ar';
 
@@ -16,6 +18,7 @@ type TranslateFunction = (key: keyof typeof DICT, overrideLang?: Lang) => string
 type Dictionary = Record<string, Record<Lang, string>>;
 
 const DICT: Dictionary = {
+  ...PUBLIC_STRINGS,
   // Navigation
   donate: { bn: 'দান করুন', en: 'Donate', ar: 'تبرع' },
   login: { bn: 'লগইন', en: 'Login', ar: 'تسجيل الدخول' },
@@ -1200,34 +1203,33 @@ type Ctx = {
 
 export const I18nContext = React.createContext<Ctx | null>(null);
 
-function getCookie(name: string): string | null {
-  if (typeof document === 'undefined') return null;
-  const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-  return m ? decodeURIComponent(m[2]) : null;
-}
-
 function setCookie(name: string, value: string) {
   if (typeof document === 'undefined') return;
   const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/`;
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
-export default function LanguageProvider({ children }: { children: React.ReactNode }): React.ReactElement {
-  const [lang, setLangState] = React.useState<Lang>('bn');
+const applyToDocument = (lang: Lang) => {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+};
 
-  React.useEffect(() => {
-    const saved = (getCookie('lang') as Lang | null) || 'bn';
-    setLangState(saved);
-    document.documentElement.dir = saved === 'ar' ? 'rtl' : 'ltr';
-  }, []);
+type ProviderProps = {
+  children: React.ReactNode;
+  /** Language the server rendered the page in (from the `lang` cookie) */
+  initialLang?: Lang;
+};
 
-  const setLang = (l: Lang) => {
+export default function LanguageProvider({ children, initialLang = DEFAULT_LANG }: ProviderProps): React.ReactElement {
+  const [lang, setLangState] = React.useState<Lang>(initialLang);
+
+  const setLang = React.useCallback((l: Lang) => {
     setLangState(l);
     setCookie('lang', l);
-    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-  };
+    applyToDocument(l);
+  }, []);
 
-  const t: TranslateFunction = (key, overrideLang) => {
+  const t: TranslateFunction = React.useCallback((key, overrideLang) => {
     const entry = DICT[key];
     if (!entry) {
       console.warn(`Translation key "${String(key)}" not found in dictionary`);
@@ -1240,13 +1242,11 @@ export default function LanguageProvider({ children }: { children: React.ReactNo
       return entry['en'] || entry['bn'] || String(key);
     }
     return translation;
-  };
+  }, [lang]);
 
-  return (
-    <I18nContext.Provider value={{ lang, setLang, t }}>
-      {children}
-    </I18nContext.Provider>
-  );
+  const value = React.useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 /**

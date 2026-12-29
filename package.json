@@ -6,13 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "scrape:activities": "node scripts/scrape-assunnah-activities.js"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "lint": "eslint app components hooks lib services"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-slot": "^1.2.4",
-    "@reduxjs/toolkit": "^2.10.1",
     "autoprefixer": "^10.4.20",
     "axios": "^1.13.2",
     "clsx": "^2.1.1",
@@ -29,7 +28,6 @@
     "react-hook-form": "^7.66.0",
     "react-icons": "^5.5.0",
     "react-phone-input-2": "^2.15.1",
-    "react-redux": "^9.2.0",
     "sonner": "^2.0.7",
     "swiper": "^12.0.3",
     "tailwind-merge": "^3.4.0",
@@ -40,10 +38,8 @@
     "@types/node": "^20.14.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "cheerio": "^1.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.5.1",
-    "puppeteer": "^23.6.0",
     "typescript": "^5.6.3"
   }
 }

@@ -24,7 +24,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen grid grid-rows-[auto_1fr_auto]">
+    <div className="min-h-screen grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
       <TokenMonitor />
       <Header />
       <main className="w-full">

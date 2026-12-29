@@ -71,7 +71,7 @@ export default function VolunteerTab(): React.ReactElement {
 		const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/heic', 'image/heif'];
 		const fileExtension = file.name.split('.').pop()?.toLowerCase();
 		const isValidType = validTypes.includes(file.type) || 
-			['jpeg', 'jpg', 'png', 'heic'].includes(fileExtension || '');
+			['jpeg', 'jpg', 'png', 'heic', 'heif'].includes(fileExtension || '');
 
 		if (!isValidType) {
 			setImageError(t('volunteerFormImageFormatError'));
@@ -99,6 +99,14 @@ export default function VolunteerTab(): React.ReactElement {
 	};
 
 	// Validation functions
+	const copyCurrentAddress = () => {
+		setPermanentDivision(currentDivision);
+		setPermanentDistrict(currentDistrict);
+		setPermanentUpazila(currentUpazila);
+		setPermanentUnion(currentUnion);
+		setPermanentFullAddress(currentFullAddress);
+	};
+
 	const validateEmail = (emailValue: string): boolean => {
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 		if (!emailValue) {
@@ -271,7 +279,7 @@ export default function VolunteerTab(): React.ReactElement {
 				previousProjectName: wasVolunteer ? previousProjectName : undefined,
 				previousProjectLocation: wasVolunteer ? previousProjectLocation : undefined,
 				previousBatch: wasVolunteer ? previousBatch : undefined,
-				previousBeneficiariesCount: wasVolunteer ? (previousBeneficiariesCount ? parseInt(previousBeneficiariesCount) : undefined) : undefined,
+				previousBeneficiariesCount: wasVolunteer ? (previousBeneficiariesCount !== '' ? parseInt(previousBeneficiariesCount, 10) : undefined) : undefined,
 				
 				// Profile Image
 				profileImage: profileImage || null,
@@ -490,7 +498,16 @@ export default function VolunteerTab(): React.ReactElement {
 
 					{/* স্থায়ী ঠিকানা */}
 					<section className="space-y-4 border-gray-200 border-2 p-4 rounded-xl">
-						<h4 className="text-base font-semibold">{t('permanentAddress')}</h4>
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h4 className="text-base font-semibold">{t('permanentAddress')}</h4>
+							<button
+								type="button"
+								onClick={copyCurrentAddress}
+								className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-emerald-50"
+							>
+								{t('sameAsCurrentAddress')}
+							</button>
+						</div>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<div>
 								<label className="block text-sm font-medium mb-1">{t('division')} <span className="text-red-600">*</span></label>
@@ -700,6 +717,8 @@ export default function VolunteerTab(): React.ReactElement {
 								</label>
 								<input 
 									type="number"
+									min={0}
+									step={1}
 									className="w-full rounded-lg border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed" 
 									placeholder={t('write')} 
 									value={previousBeneficiariesCount}
@@ -722,7 +741,9 @@ export default function VolunteerTab(): React.ReactElement {
 								{imagePreview ? (
 									<img 
 										src={imagePreview} 
-										alt="Profile preview" 
+										alt=""
+										// Most browsers cannot show HEIC; the file itself is still sent
+										onError={() => setImagePreview(null)}
 										className="w-full h-full object-cover"
 									/>
 								) : (
@@ -733,7 +754,7 @@ export default function VolunteerTab(): React.ReactElement {
 								<input
 									ref={fileInputRef}
 									type="file"
-									accept="image/jpeg,image/jpg,image/png,image/heic,image/heif"
+									accept="image/jpeg,image/jpg,image/png,image/heic,image/heif,.heic,.heif"
 									onChange={handleImageChange}
 									className="hidden"
 								/>

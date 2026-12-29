@@ -245,3 +245,15 @@ select::-webkit-scrollbar-thumb:hover {
   outline: none;
   box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.4);
 }
+
+/* HTML written in the dashboard (blog posts, notices) */
+.rich-text > * + * { margin-top: 1.25em; }
+.rich-text h1, .rich-text h2, .rich-text h3, .rich-text h4 { font-weight: 700; line-height: 1.4; color: #064e3b; }
+.rich-text h1, .rich-text h2 { font-size: 1.5em; }
+.rich-text h3 { font-size: 1.25em; }
+.rich-text ul { list-style: disc; padding-inline-start: 1.5em; }
+.rich-text ol { list-style: decimal; padding-inline-start: 1.5em; }
+.rich-text a { color: #096f40; text-decoration: underline; }
+.rich-text blockquote { border-inline-start: 4px solid #a7f3d0; padding-inline-start: 1em; }
+.rich-text img { max-width: 100%; height: auto; border-radius: 0.75rem; }
+.rich-text table { display: block; overflow-x: auto; }

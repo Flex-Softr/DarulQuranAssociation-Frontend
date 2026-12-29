@@ -8,11 +8,13 @@ import VolunteerTab from '../../components/get-involved/VolunteerTab';
 import React from 'react';
 import { useI18n } from '../../components/i18n/LanguageProvider';
 
-export default function JoinTabs(): React.ReactElement {
+export default function JoinTabs({ initialTab }: { initialTab?: string }): React.ReactElement {
   const { t } = useI18n();
 
   return (
     <Tabs
+      key={initialTab}
+      initialId={initialTab}
       items={[
         {
           id: 'regular',

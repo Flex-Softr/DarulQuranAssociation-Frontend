@@ -1,48 +1,41 @@
-'use server';
-
-import Container from '../../components/layout/Container';
-import Pagination from '../../components/ui/Pagination';
-import BlogCard, { BlogPost } from '../../components/blog/BlogCard';
+import BlogCard from '../../components/blog/BlogCard';
 import TranslatablePageHero from '../../components/common/TranslatablePageHero';
-import { GetAllBlog } from '../../services/blogs';
-import { getImageUrl } from '../../lib/imageUtils';
+import Container from '../../components/layout/Container';
+import ItemGrid from '../../components/ui/ItemGrid';
+import Pagination from '../../components/ui/Pagination';
+import SearchForm from '../../components/ui/SearchForm';
+import { buildHref, matchesSearch, paginate } from '../../lib/paginate';
+import { pageMetadata } from '../../lib/seo';
+import { getBlogs, toBlogPost } from '../../services/public';
 
-export default async function BlogArchive({ searchParams }: { searchParams: Promise<{ page?: string }> }): Promise<React.JSX.Element> {
-  const perPage = 12;
-  const params = await searchParams;
-  const current = Math.max(1, Number(params?.page || '1'));
+const PER_PAGE = 12;
 
-  const res = await GetAllBlog();
-  const list = Array.isArray(res?.data) ? res!.data : [];
-  const all: BlogPost[] = list.map((b: any) => ({
-    id: String(b.id ?? b._id ?? ''),
-    title: String(b.title ?? ''),
-    excerpt: String(b.excerpt ?? b.shortDescription ?? ''),
-    date: String(b.createdAt ?? b.date ?? ''),
-    image: getImageUrl(b.thumbnail ?? (Array.isArray(b.images) ? b.images[0] : '')),
-    href: `/blog/${b.id ?? b._id}`,
-  }));
+export const metadata = pageMetadata({
+  title: 'কার্যক্রমসমূহ',
+  description: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশনের সাম্প্রতিক কার্যক্রম ও লেখা।',
+  path: '/blog',
+});
 
-  const totalPages = Math.max(1, Math.ceil(all.length / perPage));
-  const start = (current - 1) * perPage;
-  const items = all.slice(start, start + perPage);
-  const makeHref = (p: number) => `/blog?page=${p}`;
+type Props = { searchParams: Promise<{ page?: string; q?: string }> };
+
+export default async function BlogArchive({ searchParams }: Props) {
+  const { page, q } = await searchParams;
+  const blogs = (await getBlogs()).filter((b) => matchesSearch(q, b.title, b.excerpt, b.fullContent));
+  const { items, currentPage, totalPages } = paginate(blogs.map(toBlogPost), page, PER_PAGE);
 
   return (
-    <div className="py-0">
+    <>
       <TranslatablePageHero translationKey="blogArchive" />
-      <Container className="py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {items.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))}
-        </div>
-        <div className="mt-8">
-          <Pagination currentPage={current} totalPages={totalPages} makeHref={makeHref} />
-        </div>
+      <Container className="py-12 md:py-16">
+        <SearchForm action="/blog" defaultValue={q} />
+        <ItemGrid items={items} filtered={Boolean(q)} renderItem={(post) => <BlogCard post={post} />} />
+        <Pagination
+          className="mt-12"
+          currentPage={currentPage}
+          totalPages={totalPages}
+          makeHref={(p) => buildHref('/blog', { q, page: p })}
+        />
       </Container>
-    </div>
+    </>
   );
 }
-
-
