@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import Button from '../../components/ui/Button';
 
 type TabKey = 'info' | 'donations' | 'password';
+type ConfirmationStep = { field: 'email' | 'phone'; currentValue: string; newValue: string };
 
 export default function ProfilePage(): React.ReactElement {
 	const { t } = useI18n();
@@ -28,17 +29,9 @@ export default function ProfilePage(): React.ReactElement {
 		fullName: '',
 		email: '',
 		phone: '',
-		companyName: '',
-		fullAddress: '',
 	});
 	const [updating, setUpdating] = useState<boolean>(false);
-	const [confirmModal, setConfirmModal] = useState<{
-		isOpen: boolean;
-		field: 'email' | 'phone';
-		currentValue: string;
-		newValue: string;
-		pendingUpdate: Record<string, string>;
-	} | null>(null);
+	const [confirmation, setConfirmation] = useState<{ steps: ConfirmationStep[]; pendingUpdate: Record<string, string> } | null>(null);
 
 	const isAuthed = useMemo(() => !!getClientToken(), []);
 
@@ -59,8 +52,6 @@ export default function ProfilePage(): React.ReactElement {
 						fullName: res.data.fullName || '',
 						email: res.data.email || '',
 						phone: res.data.phone || '',
-						companyName: res.data.companyName || '',
-						fullAddress: res.data.fullAddress || '',
 					});
 				} else {
 					setError(res.message || t('failedToLoadProfile'));
@@ -115,8 +106,6 @@ export default function ProfilePage(): React.ReactElement {
 						fullName: response.data.fullName || '',
 						email: response.data.email || '',
 						phone: response.data.phone || '',
-						companyName: response.data.companyName || '',
-						fullAddress: response.data.fullAddress || '',
 					});
 				}
 			} else {
@@ -126,7 +115,7 @@ export default function ProfilePage(): React.ReactElement {
 			toast.error(t('failedToUpdateProfile') || 'Failed to update profile');
 		} finally {
 			setUpdating(false);
-			setConfirmModal(null);
+			setConfirmation(null);
 		}
 	};
 
@@ -134,68 +123,29 @@ export default function ProfilePage(): React.ReactElement {
 		if (!user) return;
 
 		const updateData: Record<string, string> = {};
-		const needsConfirmation: { field: 'email' | 'phone'; currentValue: string; newValue: string }[] = [];
+		const needsConfirmation: ConfirmationStep[] = [];
 
 		// Check for changes
 		if (formData.fullName !== user.fullName) {
 			updateData.fullName = formData.fullName;
 		}
 
-		if (formData.email !== user.email) {
-			if (user.email) {
-				// Existing email, needs confirmation
-				needsConfirmation.push({
-					field: 'email',
-					currentValue: user.email,
-					newValue: formData.email,
-				});
-			} else {
-				updateData.email = formData.email;
-			}
+		// Replacing an email or phone number asks first; adding one does not
+		for (const field of ['email', 'phone'] as const) {
+			const currentValue = user[field] || '';
+			const newValue = formData[field];
+			if (newValue === currentValue) continue;
+			updateData[field] = newValue;
+			if (currentValue) needsConfirmation.push({ field, currentValue, newValue });
 		}
 
-		if (formData.phone !== user.phone) {
-			if (user.phone) {
-				// Existing phone, needs confirmation
-				needsConfirmation.push({
-					field: 'phone',
-					currentValue: user.phone,
-					newValue: formData.phone,
-				});
-			} else {
-				updateData.phone = formData.phone;
-			}
-		}
-
-		if (formData.companyName !== (user.companyName || '')) {
-			updateData.companyName = formData.companyName;
-		}
-
-		if (formData.fullAddress !== (user.fullAddress || '')) {
-			updateData.fullAddress = formData.fullAddress;
-		}
-
-		// If no changes, show message
-		if (Object.keys(updateData).length === 0 && needsConfirmation.length === 0) {
-			toast.info(t('noChangesToSave') || 'No changes to save');
+		if (Object.keys(updateData).length === 0) {
+			toast.info(t('noChangesToSave'));
 			return;
 		}
 
-		// If phone or email needs confirmation, show modal
 		if (needsConfirmation.length > 0) {
-			const firstConfirmation = needsConfirmation[0];
-			// Include all update data plus the field that needs confirmation
-			const allUpdateData = {
-				...updateData,
-				[firstConfirmation.field]: firstConfirmation.newValue,
-			};
-			setConfirmModal({
-				isOpen: true,
-				field: firstConfirmation.field,
-				currentValue: firstConfirmation.currentValue,
-				newValue: firstConfirmation.newValue,
-				pendingUpdate: allUpdateData,
-			});
+			setConfirmation({ steps: needsConfirmation, pendingUpdate: updateData });
 			return;
 		}
 
@@ -204,9 +154,10 @@ export default function ProfilePage(): React.ReactElement {
 	};
 
 	const handleConfirmUpdate = () => {
-		if (confirmModal) {
-			handleUpdateProfile(confirmModal.pendingUpdate);
-		}
+		if (!confirmation) return;
+		const [, ...steps] = confirmation.steps;
+		if (steps.length > 0) setConfirmation({ ...confirmation, steps });
+		else handleUpdateProfile(confirmation.pendingUpdate);
 	};
 
 	const handleReset = () => {
@@ -215,8 +166,6 @@ export default function ProfilePage(): React.ReactElement {
 				fullName: user.fullName || '',
 				email: user.email || '',
 				phone: user.phone || '',
-				companyName: user.companyName || '',
-				fullAddress: user.fullAddress || '',
 			});
 		}
 	};
@@ -287,14 +236,13 @@ export default function ProfilePage(): React.ReactElement {
 						{active === 'password' && <PasswordForms mode="change" />}
 					</>
 				)}
-				{confirmModal && (
+				{confirmation && (
 					<ConfirmUpdateModal
-						isOpen={confirmModal.isOpen}
-						field={confirmModal.field}
-						currentValue={confirmModal.currentValue}
-						newValue={confirmModal.newValue}
+						key={confirmation.steps[0].field}
+						isOpen
+						{...confirmation.steps[0]}
 						onConfirm={handleConfirmUpdate}
-						onCancel={() => setConfirmModal(null)}
+						onCancel={() => setConfirmation(null)}
 					/>
 				)}
 			</Container>
