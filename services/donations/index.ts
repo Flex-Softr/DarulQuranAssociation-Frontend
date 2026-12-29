@@ -45,6 +45,11 @@ export interface Donation {
   status?: 'pending' | 'completed' | 'failed';
   transactionId?: string;
   gatewayData?: Record<string, unknown>;
+  gateway?: 'sslcommerz' | 'paystation';
+  gatewayTrxId?: string;
+  gatewayMethod?: string;
+  /** Paid in the gateway's sandbox: no real money */
+  isTest?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }

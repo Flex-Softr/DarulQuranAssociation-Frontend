@@ -6,11 +6,8 @@ import Container from '../../components/layout/Container';
 import Button from '../../components/ui/Button';
 import { useI18n, Lang } from '../../components/i18n/LanguageProvider';
 import { translateText } from '../../lib/translate';
-import {
-  DonationCachePayload,
-  storeDonationPayload,
-} from '../../lib/donationPayment';
-import config from '../../config';
+import { startDonation } from '../../lib/donationPayment';
+import GatewaySelect, { useGateways } from './GatewaySelect';
 
 export type DonationDetailData = {
   id: string;
@@ -56,7 +53,8 @@ export default function DonationDetail({ data }: Props): React.ReactElement {
   const [name, setName] = useState<string>('');
   const [contact, setContact] = useState<string>('');
   const [behalf, setBehalf] = useState<string>('');
-  const [paymentMethod, setPaymentMethod] = useState<'online' | 'bank_transfer' | 'bank_deposit'>('online');
+  const [submitError, setSubmitError] = useState('');
+  const { gateways, gateway, setGateway, unavailable } = useGateways();
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -290,7 +288,7 @@ const activePresets = hasFlatPresets
   const amountError = submitted && getCurrentAmount() <= 0 ? t('amountError') : null;
 
   // Form submission handler
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
 
@@ -307,44 +305,27 @@ const activePresets = hasFlatPresets
       return;
     }
 
-    // Only proceed if payment method is online (other methods may need different handling)
-    if (paymentMethod !== 'online') {
-      // For now, only handle online payments
+    if (unavailable) return;
+    if (gateway === 'paystation' && !Number.isInteger(currentAmount)) {
+      setSubmitError(t('wholeTakaOnly'));
       return;
     }
 
     setIsSubmitting(true);
+    setSubmitError('');
     try {
-      const payload: DonationCachePayload = {
+      await startDonation({
         purpose: data.slug,
         contact: contact.trim(),
         amount: currentAmount,
         purposeLabel: translatedTitle || data.title,
         behalf: behalf || '',
         name: name || '',
-      };
-      
-      // Store payload before redirecting to payment gateway
-      storeDonationPayload(payload);
-      
-      fetch(`${config.api.baseUrl}/donations`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-        .then((res) => res.json())
-        .then((result) => {
-        //  console.log(result);
-          window.location.replace(result.data.url);
-        })
-        .catch((error) => {
-          console.error('Error preparing payment redirect:', error);
-        //  window.location.href = '/payment/fail';
-        });
+        gateway,
+      });
     } catch (error) {
       console.error('Error preparing payment redirect:', error);
-     // window.location.href = '/payment/fail';
-    } finally {
+      setSubmitError(t('paymentStartFailed'));
       setIsSubmitting(false);
     }
   };
@@ -675,52 +656,15 @@ const activePresets = hasFlatPresets
                     </div>
                   </div>
 
-                  {/* Payment method selector */}
                   <div className="space-y-2 pt-2">
-                    <label className="text-sm font-semibold text-gray-700">
-                      {t('paymentMethod')} <span className="text-red-500">*</span>
-                    </label>
-                    <div className="rounded-lg border border-gray-200 p-3 flex items-center gap-6">
-                      <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="pm"
-                          value="online"
-                          checked={paymentMethod === 'online'}
-                          onChange={(e) => setPaymentMethod(e.target.value as 'online')}
-                          className="accent-emerald-600"
-                        />
-                        <span className="font-semibold">{t('paymentMethodOnline')}</span>
-                      </label>
-                      {/* <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="pm"
-                          value="bank_transfer"
-                          checked={paymentMethod === 'bank_transfer'}
-                          onChange={(e) => setPaymentMethod(e.target.value as 'bank_transfer')}
-                          className="accent-emerald-600"
-                        />
-                        <span className="font-semibold">{t('paymentMethodBankTransfer')}</span>
-                      </label>
-                      <label className="inline-flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="pm"
-                          value="bank_deposit"
-                          checked={paymentMethod === 'bank_deposit'}
-                          onChange={(e) => setPaymentMethod(e.target.value as 'bank_deposit')}
-                          className="accent-emerald-600"
-                        />
-                        <span className="font-semibold">{t('paymentMethodBankDeposit')}</span>
-                      </label> */}
-                    </div>
+                    <GatewaySelect gateways={gateways} value={gateway} onChange={setGateway} />
+                    {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
                   </div>
 
                   <div className="pt-2">
                     <Button
                       type="submit"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || unavailable}
                       className="w-full px-4 py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (t('submitting') || 'Submitting...') : t('donate')}

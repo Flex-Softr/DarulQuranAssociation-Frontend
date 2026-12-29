@@ -3,11 +3,8 @@
 import * as React from 'react';
 import Button from '../../components/ui/Button';
 import { useI18n } from '../../components/i18n/LanguageProvider';
-import {
-  DonationCachePayload,
-  storeDonationPayload,
-} from '../../lib/donationPayment';
-import config from '../../config';
+import { startDonation } from '../../lib/donationPayment';
+import GatewaySelect, { useGateways } from './GatewaySelect';
 
 type Period = 'daily' | 'monthly';
 
@@ -18,7 +15,8 @@ export default function DonationWidget() {
   const [name, setName] = React.useState('');
   const [contact, setContact] = React.useState('');
   const [behalf, setBehalf] = React.useState('');
-  const [method, setMethod] = React.useState<'bkash' | 'nagad' | 'card'>('bkash');
+  const [submitError, setSubmitError] = React.useState('');
+  const { gateways, gateway, setGateway, unavailable } = useGateways();
   const [submitted, setSubmitted] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isAmountEditable, setIsAmountEditable] = React.useState(false);
@@ -59,7 +57,7 @@ export default function DonationWidget() {
 
   const contactError = submitted ? validateContact(contact) : null;
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     if (!contact || !amount) return;
@@ -75,48 +73,28 @@ export default function DonationWidget() {
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const purposeLabel = period === 'daily' 
-        ? `${t('daily')} ${t('donation')}` 
-        : `${t('monthly')} ${t('donation')}`;
+    if (unavailable) return;
+    if (gateway === 'paystation' && !Number.isInteger(amountNumber)) {
+      setSubmitError(t('wholeTakaOnly'));
+      return;
+    }
 
-      const payload: DonationCachePayload = {
-        purpose: purposeLabel, 
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const purposeLabel = `${t(period)} ${t('donation')}`;
+      await startDonation({
+        purpose: purposeLabel,
         contact: contact.trim(),
         amount: amountNumber,
         purposeLabel,
         name: name || undefined,
         behalf: behalf || undefined,
-      };
-      
-      // Store payload before redirecting to payment gateway
-      storeDonationPayload(payload);
-      
-      fetch(`${config.api.baseUrl}/donations`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then((res) => res.json())
-        .then((result) => {
-         // console.log(result);
-          if (result.data?.url) {
-            window.location.replace(result.data.url);
-          } else {
-            throw new Error('No payment URL in response');
-          }
-        })
-        .catch((error) => {
-          console.error('Error preparing payment redirect:', error);
-          window.location.href = '/payment/fail';
-        })
-        .finally(() => {
-          setIsSubmitting(false);
-        });
+        gateway,
+      });
     } catch (error) {
       console.error('Error preparing payment redirect:', error);
-      window.location.href = '/payment/fail';
+      setSubmitError(t('paymentStartFailed'));
       setIsSubmitting(false);
     }
   };
@@ -252,25 +230,12 @@ export default function DonationWidget() {
           </div>
         </div>
 
-        {/* payment methods */}
-        <div className="rounded-xl border p-4 space-y-3">
-          <div className="text-sm font-semibold mb-1">{t('paymentMethod')} *</div>
-          <div className="flex items-center gap-6">
-            <label className="inline-flex items-center gap-2">
-              <input type="radio" name="method" checked={method === 'bkash'} onChange={() => setMethod('bkash')} /> {t('bkash')}
-            </label>
-            <label className="inline-flex items-center gap-2">
-              <input type="radio" name="method" checked={method === 'nagad'} onChange={() => setMethod('nagad')} /> {t('nagad')}
-            </label>
-            <label className="inline-flex items-center gap-2">
-              <input type="radio" name="method" checked={method === 'card'} onChange={() => setMethod('card')} /> {t('card')}
-            </label>
-          </div>
-        </div>
+        <GatewaySelect gateways={gateways} value={gateway} onChange={setGateway} />
+        {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
 
         <Button 
           type="submit" 
-          disabled={isSubmitting}
+          disabled={isSubmitting || unavailable}
           className="w-full py-3 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (t('submitting') || 'Submitting...') : t('nextStep')}

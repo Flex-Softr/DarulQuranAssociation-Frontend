@@ -178,6 +178,9 @@ export default function DonationsPage(): React.ReactElement {
           { label: t('createdAt') || 'Created At', value: formatDate(donation.createdAt) },
           { label: t('updatedAt') || 'Updated At', value: formatDate(donation.updatedAt) },
           { label: t('donationId') || 'Donation ID', value: donation.id },
+          { label: 'Payment gateway', value: donation.gateway === 'paystation' ? 'PayStation' : 'SSLCommerz' },
+          { label: 'Paid with', value: donation.gatewayMethod },
+          { label: 'Gateway transaction ID', value: donation.gatewayTrxId },
         ],
       },
     ];
@@ -330,7 +333,17 @@ export default function DonationsPage(): React.ReactElement {
                           <td className="py-3 pr-4 font-semibold text-emerald-700">
                             {formatCurrency(donation.amount || 0)}
                           </td>
-                          <td className="py-3 pr-4">{getStatusBadge(donation.status)}</td>
+                          <td className="py-3 pr-4 whitespace-nowrap">
+                            {getStatusBadge(donation.status)}
+                            {donation.isTest && (
+                              <span
+                                className="ml-1 px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800"
+                                title="Sandbox payment: no real money, not counted in totals"
+                              >
+                                Test
+                              </span>
+                            )}
+                          </td>
                           <td className="py-3 pr-4 text-gray-600">{formatDate(donation.createdAt)}</td>
                           <td className="py-3 pr-4">
                             <button
