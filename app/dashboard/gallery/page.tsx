@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { getImageUrl } from '../../../lib/imageUtils';
 import { useI18n } from '../../../components/i18n/LanguageProvider';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { useOpenOnNew } from '../../../hooks/useOpenOnNew';
 import { PaginationInfo } from '../../../types/pagination';
 
 type MediaValue = string | File;
@@ -53,6 +54,7 @@ function GalleryPageContent(): React.ReactElement {
   const [formData, setFormData] = useState<GalleryInput>(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  useOpenOnNew(() => setShowForm(true));
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [categoryFormData, setCategoryFormData] = useState<GalleryCategoryInput>({ title: '' });
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);

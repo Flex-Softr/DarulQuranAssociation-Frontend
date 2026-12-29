@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useI18n } from '../../../components/i18n/LanguageProvider';
 import { getImageUrl } from '../../../lib/imageUtils';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { useOpenOnNew } from '../../../hooks/useOpenOnNew';
 import { PaginationInfo } from '../../../types/pagination';
 
 type MediaValue = string | File;
@@ -42,6 +43,7 @@ export default function BlogsPage(): React.ReactElement {
   const [formData, setFormData] = useState<BlogInput>(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  useOpenOnNew(() => setShowForm(true));
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);

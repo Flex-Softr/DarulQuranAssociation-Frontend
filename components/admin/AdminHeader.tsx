@@ -1,42 +1,39 @@
 'use client';
 
-import React from 'react';
-import { removeClientToken, logoutRequest } from '../../lib/tokenUtils';
+import Image from 'next/image';
+import Link from 'next/link';
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
-import { useI18n } from '../../components/i18n/LanguageProvider';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ExternalLink, LogOut, Menu, UserRound } from 'lucide-react';
 import TokenMonitor from '../../components/auth/TokenMonitor';
+import { logoutRequest, removeClientToken } from '../../lib/tokenUtils';
 
 type AdminHeaderProps = {
-  user: {
-    identifier: string;
-    role: string;
-  };
+  user: { identifier: string; role: string };
+  onOpenMenu: () => void;
 };
 
-export default function AdminHeader({ user }: AdminHeaderProps): React.ReactElement {
-  const { lang, setLang, t } = useI18n();
+export default function AdminHeader({ user, onOpenMenu }: AdminHeaderProps): React.ReactElement {
   const [open, setOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
   const router = useRouter();
-  const langDropdownRef = useRef<HTMLDivElement>(null);
-  const userDropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (langDropdownRef.current && !langDropdownRef.current.contains(event.target as Node)) {
-        setLangOpen(false);
-      }
-      if (userDropdownRef.current && !userDropdownRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
+    if (!open) return;
+    const onPointer = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [open]);
 
   const handleLogout = async () => {
     setOpen(false);
@@ -54,66 +51,70 @@ export default function AdminHeader({ user }: AdminHeaderProps): React.ReactElem
   return (
     <>
       <TokenMonitor />
-      <header className="sticky top-0 z-30 bg-white border-b">
-        <div className="h-14 px-4 md:px-6 flex items-center justify-between">
-        <div className="font-semibold">{t('adminDashboard')}</div>
-        <div className="flex items-center gap-3">
-          {/* <div className="relative" ref={langDropdownRef}>
+      <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-dash-line bg-white px-4 md:px-8">
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Open menu"
+          className="-ml-2 grid h-11 w-11 place-items-center rounded-lg hover:bg-dash-ground lg:hidden"
+        >
+          <Menu aria-hidden className="h-6 w-6" strokeWidth={1.75} />
+        </button>
+        <span className="flex items-center gap-2 font-semibold lg:hidden">
+          <Image src="/img/logo-foundation.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+          <span className="hidden min-[400px]:inline">Darul Quran</span>
+        </span>
+        <div className="ml-auto flex items-center gap-2">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-dash-ground"
+          >
+            <ExternalLink aria-hidden className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            <span className="max-sm:sr-only">View website</span>
+          </a>
+          <div className="relative" ref={menuRef}>
             <button
-              onClick={() => {
-                setLangOpen((v) => !v);
-                setOpen(false);
-              }}
-              className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-              aria-haspopup="listbox"
-              aria-expanded={langOpen}
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-label="Your account"
+              className="flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 text-left hover:bg-dash-ground"
             >
-              <span>{LANGUAGE_NAMES[lang]}</span>
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clipRule="evenodd"/></svg>
-            </button>
-            {langOpen && (
-              <ul className="absolute right-0 mt-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50" role="listbox">
-                <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('en'); setLangOpen(false); }}>{LANGUAGE_NAMES.en}</button>
-                </li>
-                <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('bn'); setLangOpen(false); }}>{LANGUAGE_NAMES.bn}</button>
-                </li>
-                <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={() => { setLang('ar'); setLangOpen(false); }}>{LANGUAGE_NAMES.ar}</button>
-                </li>
-              </ul>
-            )}
-          </div> */}
-          <div className="relative" ref={userDropdownRef}>
-            <button 
-              onClick={() => {
-                setOpen((v) => !v);
-                setLangOpen(false);
-              }} 
-              className="flex items-center gap-2 rounded-full focus:outline-none"
-            >
-              {/* <img src="https://i.pravatar.cc/40" alt="admin" className="h-8 w-8 rounded-full border" /> */}
-              <span className="hidden sm:flex flex-col items-start text-left leading-tight">
-                <span className="text-sm font-medium text-gray-700">{user.identifier}</span>
-                <span className="text-[11px] uppercase tracking-wide text-gray-400">{user.role}</span>
+              <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-dash-tint font-bold uppercase text-brand">
+                {user.identifier.charAt(0)}
               </span>
-              <svg className="h-4 w-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clipRule="evenodd"/></svg>
+              <span className="hidden max-w-56 flex-col leading-tight md:flex">
+                <span className="truncate font-semibold">{user.identifier}</span>
+                <span className="text-[13px] capitalize text-dash-muted">{user.role}</span>
+              </span>
+              <ChevronDown aria-hidden className="h-4 w-4 text-dash-muted" />
             </button>
             {open && (
-              <div className="absolute right-0 mt-2 w-48 rounded-md border bg-white shadow-lg z-50">
-                <a href="/dashboard/profile" className="block px-3 py-2 hover:bg-gray-50">{t('updateProfile')}</a>
-                <button type="button" onClick={handleLogout} className="block w-full border-t px-3 py-2 text-left hover:bg-gray-50">
-                  {t('logout')}
+              <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-dash-line bg-white p-1.5 shadow-lg">
+                <div className="truncate px-3 py-2 text-sm text-dash-muted md:hidden">{user.identifier}</div>
+                <Link
+                  href={'/dashboard/profile' as Route}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 hover:bg-dash-ground"
+                >
+                  <UserRound aria-hidden className="h-5 w-5" strokeWidth={1.75} />
+                  Your profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-dash-ground"
+                >
+                  <LogOut aria-hidden className="h-5 w-5" strokeWidth={1.75} />
+                  Log out
                 </button>
               </div>
             )}
           </div>
         </div>
-      </div>
-    </header>
+      </header>
     </>
   );
 }
-
-

@@ -8,9 +8,13 @@ import TokenMonitor from '../../components/auth/TokenMonitor';
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith('/admin');
 
-  if (isAdmin) {
+  // The dashboard has its own sidebar and header (which mounts TokenMonitor)
+  if (pathname === '/dashboard' || pathname?.startsWith('/dashboard/')) {
+    return <>{children}</>;
+  }
+
+  if (pathname?.startsWith('/admin')) {
     return (
       <>
         <TokenMonitor />

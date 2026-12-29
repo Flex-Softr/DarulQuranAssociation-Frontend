@@ -39,6 +39,8 @@ import apiClient from '@/lib/apiClient';
 export interface Donation {
   id?: string;
   tran_id?: string;
+  name?: string;
+  behalf?: string;
   purpose: string;
   contact: string;
   amount: number;
