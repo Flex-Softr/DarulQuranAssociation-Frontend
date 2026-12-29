@@ -2,10 +2,12 @@
 
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { cn } from '../../lib/utils';
 
 const WIDE = '(min-width: 1280px)';
 
-const useWide = () =>
+/** True where details fit beside the list; matches Tailwind's xl */
+export const useWide = () =>
   useSyncExternalStore(
     (notify) => {
       const query = window.matchMedia(WIDE);
@@ -16,7 +18,14 @@ const useWide = () =>
     () => true
   );
 
-type Props = { title: string; onClose: () => void; children: ReactNode };
+type Props = {
+  title: string;
+  /** Leave out on wide screens when something is always selected */
+  onClose?: () => void;
+  /** Actions that stay in view while the details scroll */
+  footer?: ReactNode;
+  children: ReactNode;
+};
 
 /** Details of the selected row: beside the list on wide screens, a sheet over it on smaller ones. */
 export default function DetailPane(props: Props) {
@@ -32,30 +41,40 @@ export default function DetailPane(props: Props) {
   return useWide() ? <Aside {...props} /> : <Sheet {...props} />;
 }
 
-const Heading = ({ title, onClose }: Omit<Props, 'children'>) => (
+const Heading = ({ title, onClose }: Pick<Props, 'title' | 'onClose'>) => (
   <div className="flex items-center justify-between gap-3 border-b border-dash-line py-2 pl-5 pr-2">
-    <h2 className="text-[17px] font-semibold">{title}</h2>
-    <button type="button" aria-label="Close details" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-lg text-dash-muted hover:bg-dash-ground">
-      <X aria-hidden className="h-5 w-5" />
-    </button>
+    <h2 className="flex min-h-11 min-w-0 items-center break-words text-[17px] font-semibold">{title}</h2>
+    {onClose && (
+      <button type="button" aria-label="Close details" onClick={onClose} className="grid h-11 w-11 flex-none place-items-center rounded-lg text-dash-muted hover:bg-dash-ground">
+        <X aria-hidden className="h-5 w-5" />
+      </button>
+    )}
   </div>
 );
 
-function Aside({ title, onClose, children }: Props) {
+const Body = ({ children, footer }: Pick<Props, 'children' | 'footer'>) => (
+  <>
+    <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+    {footer && <div className="border-t border-dash-line px-5 py-3">{footer}</div>}
+  </>
+);
+
+function Aside({ title, onClose, footer, children }: Props) {
   return (
     <aside
       data-detail-pane
       aria-label={title}
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
-      className="sticky top-[88px] max-h-[calc(100vh-112px)] overflow-y-auto rounded-xl border border-dash-line bg-white"
+      onKeyDown={(event) => event.key === 'Escape' && onClose?.()}
+      // Actions must be in view before the page is scrolled past its title
+      className={cn('sticky top-[88px] flex flex-col overflow-hidden rounded-xl border border-dash-line bg-white', footer ? 'max-h-[calc(100vh-206px)]' : 'max-h-[calc(100vh-112px)]')}
     >
       <Heading title={title} onClose={onClose} />
-      {children}
+      <Body footer={footer}>{children}</Body>
     </aside>
   );
 }
 
-function Sheet({ title, onClose, children }: Props) {
+function Sheet({ title, onClose, footer, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   // <dialog> traps focus and closes on Escape
   useLayoutEffect(() => {
@@ -71,13 +90,15 @@ function Sheet({ title, onClose, children }: Props) {
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        onClose?.();
       }}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="my-0 ml-auto mr-0 h-dvh max-h-none w-[440px] max-w-full overflow-y-auto bg-white p-0 text-dash-ink backdrop:bg-black/50"
+      onClick={(event) => event.target === event.currentTarget && onClose?.()}
+      className="my-0 ml-auto mr-0 h-dvh max-h-none w-[440px] max-w-full overflow-hidden bg-white p-0 text-dash-ink backdrop:bg-black/50"
     >
-      <Heading title={title} onClose={onClose} />
-      {children}
+      <div className="flex h-full flex-col">
+        <Heading title={title} onClose={onClose} />
+        <Body footer={footer}>{children}</Body>
+      </div>
     </dialog>
   );
 }

@@ -1,34 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, Copy, Mail, Phone } from 'lucide-react';
 import { formatDay, formatFund, formatTaka } from '../../../lib/dashboardFormat';
 import type { Donation } from '../../../services/donations';
 import DetailPane from '../DetailPane';
+import { ContactLink, CopyButton, DetailRow as Row } from '../details';
 import { StatusChip, buttonClass } from '../ui';
 import { gatewayName, statusOf } from './filters';
 
 const formatFull = (value?: string) =>
   value ? `${formatDay(value)}, ${new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Not recorded';
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState('copied');
-    } catch {
-      setState('failed');
-    }
-    setTimeout(() => setState('idle'), 2000);
-  };
-  return (
-    <button type="button" onClick={copy} className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-brand hover:underline">
-      {state === 'copied' ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
-      <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Could not copy' : label}</span>
-    </button>
-  );
-}
 
 /** Status, plus a mark on sandbox payments */
 export function DonationStatusChips({ donation }: { donation: Donation }) {
@@ -40,13 +20,6 @@ export function DonationStatusChips({ donation }: { donation: Donation }) {
     </span>
   );
 }
-
-const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="border-t border-dash-line px-5 py-3">
-    <dt className="text-sm text-dash-muted">{label}</dt>
-    <dd className="break-words font-medium">{children}</dd>
-  </div>
-);
 
 export default function DonationDetails({ donation, funds, onClose, onShowDonor }: {
   donation: Donation;
@@ -89,10 +62,7 @@ export default function DonationDetails({ donation, funds, onClose, onShowDonor 
         )}
       </dl>
       <div className="flex flex-wrap gap-2.5 border-t border-dash-line px-5 py-4">
-        <a href={`${isEmail ? 'mailto' : 'tel'}:${encodeURIComponent(donation.contact).replace(/%40/g, '@').replace(/%2B/gi, '+')}`} className={buttonClass()}>
-          {isEmail ? <Mail aria-hidden className="h-4 w-4" /> : <Phone aria-hidden className="h-4 w-4" />}
-          {isEmail ? 'Email donor' : 'Call donor'}
-        </a>
+<ContactLink contact={donation.contact} noun="donor" />
         <button type="button" className={buttonClass()} onClick={() => onShowDonor(donation.contact)}>All from this donor</button>
       </div>
     </DetailPane>

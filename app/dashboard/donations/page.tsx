@@ -1,11 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
-import { toast } from 'sonner';
 import DonationDetails, { DonationStatusChips } from '../../../components/admin/donations/DonationDetails';
-import { exportDonations } from '../../../components/admin/donations/exportDonations';
+import { donationSheet, loadDonationsForExport } from '../../../components/admin/donations/exportDonations';
 import { DEFAULT_FILTERS, PAGE_SIZE, STATUS, asStatus, periods, toQuery } from '../../../components/admin/donations/filters';
+import ExportButton from '../../../components/admin/ExportButton';
 import { ListMessage, LoadFailed, Pager, SearchBox, StatusTabs, fieldClass } from '../../../components/admin/list';
 import { PageHeader, Panel, Skeleton, buttonClass } from '../../../components/admin/ui';
 import { useLoad } from '../../../hooks/useLoad';
@@ -26,7 +25,6 @@ export default function DonationsPage() {
   const [filters, setFilters] = useUrlFilters(DEFAULT_FILTERS);
   const [selected, setSelected] = useState<string>();
   const [customDates, setCustomDates] = useState(false);
-  const [exporting, setExporting] = useState(false);
 
   const page = Math.max(1, Math.floor(Number(filters.page)) || 1);
   const status = asStatus(filters.status);
@@ -63,20 +61,6 @@ export default function DonationsPage() {
     setFilters(DEFAULT_FILTERS);
   };
 
-  const runExport = async () => {
-    setExporting(true);
-    try {
-      const { exported, total: matching } = await exportDonations(toQuery(filters), funds);
-      if (!exported) toast.info('There are no donations to export.');
-      else if (exported < matching) toast.warning(`Exported the latest ${exported.toLocaleString('en-IN')} of ${matching.toLocaleString('en-IN')} donations. Choose a shorter period to get the rest.`);
-      else toast.success(`Exported ${exported.toLocaleString('en-IN')} ${exported === 1 ? 'donation' : 'donations'}.`);
-    } catch {
-      toast.error('The export did not finish. Try again.');
-    } finally {
-      setExporting(false);
-    }
-  };
-
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -92,10 +76,7 @@ export default function DonationsPage() {
           )
         }
         actions={
-          <button type="button" className={buttonClass()} disabled={exporting || !total} onClick={runExport}>
-            <Download aria-hidden className="h-4 w-4" />
-            {exporting ? 'Exporting…' : 'Export to Excel'}
-          </button>
+          <ExportButton sheet={donationSheet(funds)} load={() => loadDonationsForExport(toQuery(filters))} noun={{ one: 'donation', many: 'donations' }} disabled={!total} />
         }
       />
 

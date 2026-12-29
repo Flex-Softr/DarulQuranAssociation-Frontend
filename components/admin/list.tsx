@@ -78,7 +78,7 @@ export function StatusTabs<T extends string>({ label, items, value, onChange }: 
             aria-pressed={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              'flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 font-semibold transition-colors',
+              'flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 font-semibold transition-colors',
               active ? 'bg-dash-tint text-brand' : 'text-dash-muted hover:bg-dash-ground hover:text-dash-ink'
             )}
           >

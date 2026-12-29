@@ -1,5 +1,5 @@
 import config from "../../config";
-import { getClientToken } from "../../lib/tokenUtils";
+import apiClient from "../../lib/apiClient";
 
 export interface VolunteerApplication {
   _id: string;
@@ -237,142 +237,26 @@ export const createVolunteerApplication = async (
   }
 };
 
-// Get all volunteer applications with pagination and filters
-export const getVolunteerApplications = async (params?: {
+export type VolunteerStatus = VolunteerApplication['status'];
+
+type AdminResponse<T> = {
+  success: boolean;
+  data: T;
+  message?: string;
+  pagination?: { currentPage: number; totalPages: number; totalItems: number; itemsPerPage: number };
+};
+
+/* Admin calls. They throw an Error with the API's message when they fail. */
+
+export const getVolunteerApplications = async (params: {
   page?: number;
   limit?: number;
-  status?: 'pending' | 'approved' | 'rejected';
+  status?: VolunteerStatus;
   searchTerm?: string;
-}): Promise<{
-  success: boolean;
-  data?: VolunteerApplication[];
-  message?: string;
-  pagination?: {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    itemsPerPage: number;
-  };
-}> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error("No access token found");
-    }
+}) => (await apiClient.get<AdminResponse<VolunteerApplication[]>>('/volunteers', { params })).data;
 
-    const queryParams = new URLSearchParams();
-    if (params?.page) queryParams.append("page", String(params.page));
-    if (params?.limit) queryParams.append("limit", String(params.limit));
-    if (params?.status) queryParams.append("status", params.status);
-    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+export const updateVolunteerApplicationStatus = async (id: string, status: VolunteerStatus) =>
+  (await apiClient.patch<AdminResponse<VolunteerApplication>>(`/volunteers/${id}/status`, { status })).data;
 
-    const response = await fetch(
-      `${config.api.baseUrl}/volunteers?${queryParams.toString()}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to fetch volunteer applications");
-    }
-
-    return {
-      success: true,
-      data: data.data || data.items || [],
-      pagination: data.pagination,
-    };
-  } catch (error) {
-    console.error("Error fetching volunteer applications:", error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Failed to fetch volunteer applications",
-    };
-  }
-};
-
-// Update volunteer application status
-export const updateVolunteerApplicationStatus = async (
-  id: string,
-  status: 'pending' | 'approved' | 'rejected'
-): Promise<{ success: boolean; data?: VolunteerApplication; message?: string }> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error("No access token found");
-    }
-
-    const response = await fetch(`${config.api.baseUrl}/volunteers/${id}/status`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ status }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to update volunteer application status");
-    }
-
-    return { success: true, data: data.data || data };
-  } catch (error) {
-    console.error("Error updating volunteer application status:", error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Failed to update volunteer application status",
-    };
-  }
-};
-
-// Delete volunteer application
-export const deleteVolunteerApplication = async (
-  id: string
-): Promise<{ success: boolean; message?: string }> => {
-  try {
-    const token = getClientToken();
-    if (!token) {
-      throw new Error("No access token found");
-    }
-
-    const response = await fetch(`${config.api.baseUrl}/volunteers/${id}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to delete volunteer application");
-    }
-
-    return { success: true, message: data.message || "Volunteer application deleted successfully" };
-  } catch (error) {
-    console.error("Error deleting volunteer application:", error);
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Failed to delete volunteer application",
-    };
-  }
-};
-
+export const deleteVolunteerApplication = async (id: string) =>
+  (await apiClient.delete<AdminResponse<undefined>>(`/volunteers/${id}`)).data;
