@@ -11,8 +11,6 @@ interface UserInfoProps {
 		fullName: string;
 		email: string;
 		phone: string;
-		companyName?: string;
-		fullAddress?: string;
 	};
 	onChange: (field: string, value: string) => void;
 	loading?: boolean;
@@ -73,25 +71,6 @@ export default function UserInfo({
 			<div className="rounded-xl border border-gray-200 bg-white p-6">
 				<h2 className="text-lg font-semibold mb-4">{t('additional')}</h2>
 				<div className="space-y-4 text-sm">
-					{/* <div>
-						<label className="block font-medium text-gray-600 mb-1">{t('company')}</label>
-						<input
-							type="text"
-							value={formData.companyName || ''}
-							onChange={(e) => onChange('companyName', e.target.value)}
-							className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand"
-							disabled={loading}
-						/>
-					</div>
-					<div>
-						<label className="block font-medium text-gray-600 mb-1">{t('address')}</label>
-						<textarea
-							value={formData.fullAddress || ''}
-							onChange={(e) => onChange('fullAddress', e.target.value)}
-							className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand min-h-[80px]"
-							disabled={loading}
-						/>
-					</div> */}
 					{typeof user.totalDonate !== 'undefined' && (
 						<div>
 							<label className="block font-medium text-gray-600 mb-1">{t('totalDonated')}</label>
