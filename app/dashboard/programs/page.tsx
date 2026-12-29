@@ -11,6 +11,7 @@ import { generateSlug } from '../../../lib/validations/program';
 import { getImageUrl } from '../../../lib/imageUtils';
 import { useI18n } from '../../../components/i18n/LanguageProvider';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { useOpenOnNew } from '../../../hooks/useOpenOnNew';
 import { PaginationInfo } from '../../../types/pagination';
 
 const initialForm: any = {
@@ -51,6 +52,7 @@ export default function ProgramsPage(): React.ReactElement {
   const [formData, setFormData] = useState<any>(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  useOpenOnNew(() => setShowForm(true));
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [arrayInputs, setArrayInputs] = useState<{

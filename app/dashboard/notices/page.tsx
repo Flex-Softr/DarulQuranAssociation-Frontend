@@ -7,6 +7,7 @@ import { Notice, createNotice, deleteNotice, getAllNotices, updateNotice } from 
 import { toast } from 'sonner';
 import { useI18n } from '../../../components/i18n/LanguageProvider';
 import { useConfirmDialog } from '../../../components/common/ConfirmDialogProvider';
+import { useOpenOnNew } from '../../../hooks/useOpenOnNew';
 import { PaginationInfo } from '../../../types/pagination';
 
 const initialForm: Omit<Notice, 'id'> = {
@@ -25,6 +26,7 @@ export default function NoticesPage(): React.ReactElement {
   const [formData, setFormData] = useState(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  useOpenOnNew(() => setShowForm(true));
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
