@@ -1,6 +1,7 @@
 import Sidebar from '../../components/admin/Sidebar';
 import AdminHeader from '../../components/admin/AdminHeader';
 import ConfirmDialogProvider from '../../components/common/ConfirmDialogProvider';
+import { EnglishOnly } from '../../components/i18n/LanguageProvider';
 import { getCurrentUser } from '../../services/AuthService/server';
 import { redirect } from 'next/navigation';
 
@@ -26,7 +27,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="min-h-screen grid grid-cols-[auto_1fr]">
+    <EnglishOnly>
+    <div lang="en" dir="ltr" className="min-h-screen grid grid-cols-[auto_minmax(0,1fr)]">
       <Sidebar role={role} />
       <div className="bg-gray-50 min-h-screen flex flex-col">
         <AdminHeader user={{ identifier, role }} />
@@ -37,6 +39,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </ConfirmDialogProvider>
       </div>
     </div>
+    </EnglishOnly>
   );
 }
 

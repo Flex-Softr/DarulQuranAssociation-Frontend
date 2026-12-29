@@ -21,6 +21,8 @@ export default function UsersPage(): React.ReactElement {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  // The term the list is filtered by; only changes when the search is submitted
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationInfo>({
     currentPage: 1,
@@ -38,7 +40,7 @@ export default function UsersPage(): React.ReactElement {
       const response = await getAllUsersPaginated({
         page: currentPage,
         limit: pagination.itemsPerPage,
-        searchTerm: searchTerm || undefined,
+        searchTerm: appliedSearch || undefined,
         role: filterRole !== 'all' ? filterRole : undefined,
       });
 
@@ -56,7 +58,7 @@ export default function UsersPage(): React.ReactElement {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchTerm, filterRole, pagination.itemsPerPage, t]);
+  }, [currentPage, appliedSearch, filterRole, pagination.itemsPerPage, t]);
 
   useEffect(() => {
     loadUsers();
@@ -64,8 +66,13 @@ export default function UsersPage(): React.ReactElement {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const next = searchTerm.trim();
+    if (next === appliedSearch && currentPage === 1) {
+      loadUsers();
+      return;
+    }
     setCurrentPage(1);
-    loadUsers();
+    setAppliedSearch(next);
   };
 
   const handleDelete = async (id: string) => {
@@ -102,9 +109,11 @@ export default function UsersPage(): React.ReactElement {
     if (!editingUser) return;
 
     const formData = new FormData(e.currentTarget);
+    const email = String(formData.get('email') || '').trim();
     const updateData = {
       fullName: formData.get('fullName') as string,
-      email: formData.get('email') as string,
+      // Accounts created with a phone number have no email
+      ...(email ? { email } : {}),
       role: formData.get('role') as string,
     };
 
@@ -176,7 +185,7 @@ export default function UsersPage(): React.ReactElement {
               <option value="all">{t('allRoles')}</option>
               <option value="admin">{t('adminRole')}</option>
               <option value="editor">{t('editorRole')}</option>
-              <option value="user">{t('userRole')}</option>
+              <option value="donors">{t('userRole')}</option>
             </select>
           </div>
           <Button type="submit">{t('search')}</Button>
@@ -327,7 +336,7 @@ export default function UsersPage(): React.ReactElement {
                     type="email"
                     name="email"
                     defaultValue={editingUser.email}
-                    required
+                    required={Boolean(editingUser.email)}
                     className="w-full rounded-lg border px-3 py-2"
                   />
                 </div>
@@ -335,10 +344,10 @@ export default function UsersPage(): React.ReactElement {
                   <label className="block text-sm font-medium mb-1">{t('role')}</label>
                   <select
                     name="role"
-                    defaultValue={(editingUser as any).role || 'user'}
+                    defaultValue={(editingUser as any).role || 'donors'}
                     className="w-full rounded-lg border px-3 py-2"
                   >
-                    <option value="user">{t('userRole')}</option>
+                    <option value="donors">{t('userRole')}</option>
                     <option value="editor">{t('editorRole')}</option>
                     <option value="admin">{t('adminRole')}</option>
                   </select>

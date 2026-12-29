@@ -11,7 +11,7 @@ export interface MemberApplication {
   mobile: string;
   isOverseas: boolean;
   email?: string;
-  district: string; // Actually occupation field
+  occupation: string;
   reference?: string;
   address: string;
   paymentMethod: 'online' | 'bank_transfer' | 'bank_deposit';
