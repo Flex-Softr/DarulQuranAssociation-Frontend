@@ -50,3 +50,11 @@ export const formatFund = (purpose?: string | null, titles: Record<string, strin
   const words = purpose.replace(/[_-]+/g, ' ').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
+
+/** The value a date input wants, in local time: 2026-12-29 */
+export const toDateInput = (value?: string | Date | null): string => {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+};

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { toDateInput } from '../../lib/dashboardFormat';
 import type { ListPage } from '../../lib/loadAllPages';
 import { createXlsx, downloadFile, type Cell, type Column } from '../../lib/xlsx';
 import { buttonClass } from './ui';
@@ -29,9 +30,7 @@ export default function ExportButton<T>({ sheet, load, noun, disabled }: {
         return;
       }
       const file = createXlsx(sheet.name, sheet.columns, rows.map((row) => sheet.columns.map((column) => column.value(row))));
-      const now = new Date();
-      const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-      downloadFile(file, `${sheet.name.toLowerCase().replace(/\s+/g, '-')}-${today}.xlsx`);
+      downloadFile(file, `${sheet.name.toLowerCase().replace(/\s+/g, '-')}-${toDateInput(new Date())}.xlsx`);
       if (rows.length < total) toast.warning(`Exported the latest ${count(rows.length)} of ${count(total)} ${noun.many}. Narrow the filters to get the rest.`);
       else toast.success(`Exported ${count(rows.length)} ${rows.length === 1 ? noun.one : noun.many}.`);
     } catch {
