@@ -1,49 +1,49 @@
-import Container from '../../components/layout/Container';
-import Pagination from '../../components/ui/Pagination';
-import NoticeCard from '../../components/notice/NoticeCard';
 import TranslatablePageHero from '../../components/common/TranslatablePageHero';
-import { getAllNoticesPublic } from '../../services/notices';
+import Container from '../../components/layout/Container';
+import NoticeCard from '../../components/notice/NoticeCard';
+import EmptyState from '../../components/ui/EmptyState';
+import Pagination from '../../components/ui/Pagination';
+import SearchForm from '../../components/ui/SearchForm';
+import { buildHref, matchesSearch, paginate } from '../../lib/paginate';
+import { pageMetadata } from '../../lib/seo';
+import { getNotices, toNotice } from '../../services/public';
 
-export default async function NoticePage({ searchParams }: { searchParams?: Promise<{ page?: string }> }): Promise<React.JSX.Element> {
-  const perPage = 10;
-  const params = await searchParams;
-  const current = Math.max(1, Number(params?.page || '1'));
+const PER_PAGE = 10;
 
-  // Fetch from backend
-  const { data: allNotices = [] } = await getAllNoticesPublic();
-  //console.log("allNotices", allNotices);
-  // Map backend notices to card-friendly shape
-  const mapped = allNotices.map((n: any) => ({
-    id: n.id ?? '',
-    title: n.title,
-    date: n.date,
-    tag: n.category,
-    excerpt: n.subTitle,
-    href: `/notice/${n.id}`,
-  }));
+export const metadata = pageMetadata({
+  title: 'নোটিশ বোর্ড',
+  description: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশনের নোটিশ ও ঘোষণা।',
+  path: '/notice',
+});
 
-  const totalPages = Math.max(1, Math.ceil(mapped.length / perPage));
-  const start = (current - 1) * perPage;
-  const items = mapped.slice(start, start + perPage);
-  const makeHref = (p: number) => `/notice?page=${p}`;
+type Props = { searchParams: Promise<{ page?: string; q?: string }> };
+
+export default async function NoticePage({ searchParams }: Props) {
+  const { page, q } = await searchParams;
+  const notices = (await getNotices()).filter((n) => matchesSearch(q, n.title, n.subTitle, n.category, n.fullContent));
+  const { items, currentPage, totalPages } = paginate(notices.map(toNotice), page, PER_PAGE);
 
   return (
-    <div className="py-0">
+    <>
       <TranslatablePageHero translationKey="noticeBoard" />
-      <Container>
-        <div className="py-12 md:py-16">
-          <div className="space-y-6  mx-auto">
-            {items.map((n: any) => (
-              <NoticeCard key={n.id} notice={n} />
+      <Container className="py-12 md:py-16">
+        <SearchForm action="/notice" defaultValue={q} />
+        {items.length === 0 ? (
+          <EmptyState filtered={Boolean(q)} />
+        ) : (
+          <div className="space-y-6">
+            {items.map((notice) => (
+              <NoticeCard key={notice.id} notice={notice} />
             ))}
           </div>
-          <div className="mt-12 md:mt-16">
-            <Pagination currentPage={current} totalPages={totalPages} makeHref={makeHref} />
-          </div>
-        </div>
+        )}
+        <Pagination
+          className="mt-12"
+          currentPage={currentPage}
+          totalPages={totalPages}
+          makeHref={(p) => buildHref('/notice', { q, page: p })}
+        />
       </Container>
-    </div>
+    </>
   );
 }
-
-

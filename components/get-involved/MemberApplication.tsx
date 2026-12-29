@@ -520,7 +520,7 @@ export default function MemberApplication({ embedded = false }: Props): React.Re
                     clearFieldError('mobile');
                   }
                 }}
-                className={`flex-1 rounded-lg border px-3 py-2 ${fieldErrors.mobile ? 'border-red-400' : 'border-gray-300'}`}
+                className={`min-w-0 flex-1 rounded-lg border px-3 py-2 ${fieldErrors.mobile ? 'border-red-400' : 'border-gray-300'}`}
                 placeholder="01XXXXXXXXX"
               />
             </div>

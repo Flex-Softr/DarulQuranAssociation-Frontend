@@ -1,51 +1,49 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import logo from '../../public/img/logo-foundation.png';
 import Container from '../../components/layout/Container';
 import { useI18n } from '../../components/i18n/LanguageProvider';
-import { FaLinkedinIn } from "react-icons/fa";
-import { toast } from 'sonner';
+import { FaFacebookF, FaLinkedinIn, FaYoutube } from "react-icons/fa6";
+import { sendContactMessage } from '../../services/contact';
 import { formatFoundationName } from '../../lib/formatFoundationName';
 
-function SocialLink({ href, label, icon }: { href: string; label: string; icon: React.ReactElement }) {
-  return (
-    <a href={href} aria-label={label} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
-      {icon}
-    </a>
-  );
-}
+// Add the address of each page here. A network without an address is not shown.
+const SOCIAL_LINKS = [
+  { label: 'Facebook', href: '', icon: <FaFacebookF /> },
+  { label: 'YouTube', href: '', icon: <FaYoutube /> },
+  { label: 'LinkedIn', href: '', icon: <FaLinkedinIn /> },
+].filter(({ href }) => href);
 
 export default function Footer() {
   const { t } = useI18n();
   const [email, setEmail] = useState('');
-  const [showSuccess, setShowSuccess] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<'success' | 'failed' | null>(null);
   const year = new Date().getFullYear();
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
+  // There is no newsletter service yet, so a request reaches the staff as a contact message
+  const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!email.trim()) return;
-    setShowSuccess(true);
-    toast.success(t('newsletterSuccess'));
-    setEmail('');
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    timerRef.current = setTimeout(() => setShowSuccess(false), 4000);
+    const address = email.trim();
+    if (!address || sending) return;
+    setSending(true);
+    setResult(null);
+    const { success } = await sendContactMessage({
+      name: 'Newsletter',
+      email: address,
+      subject: 'Newsletter subscription',
+      message: `Please add ${address} to the newsletter.`,
+    });
+    setSending(false);
+    setResult(success ? 'success' : 'failed');
+    if (success) setEmail('');
   };
 
   return (
-    <footer className="relative text-gray-100 mt-44">
+    <footer className="relative text-gray-100 mt-44 print:hidden">
       <div className="absolute inset-0 bg-emerald-950" />
       {/* footer background image */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
@@ -53,9 +51,8 @@ export default function Footer() {
           src="/img/bg-large.png"
           alt=""
           fill
-          priority
           sizes="100vw"
-          className="object-cover opacity"
+          className="object-cover"
         />
       </div>
       <Container className="relative py-12 ">
@@ -74,13 +71,16 @@ export default function Footer() {
                   <input
                     id="footer-newsletter"
                     type="email"
+                    required
+                    maxLength={200}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder={t('newsletterPlaceholder')}
-                    className=" h-14 w-full rounded-full border border-gray-300/40 bg-white px-6 pr-10 lg:pr-40 text-base text-emerald-900 placeholder:text-emerald-400 shadow-[0_18px_35px_rgba(9,67,35,0.18)] focus:border-white focus:outline-none"
+                    className="h-14 w-full rounded-full border border-gray-300/40 bg-white px-6 pr-10 lg:pr-40 text-base text-emerald-900 placeholder:text-emerald-400 shadow-[0_18px_35px_rgba(9,67,35,0.18)] focus:border-white focus:outline-none"
                   />
                   <button
                     type="submit"
+                    disabled={sending}
                     className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-full border-2 border-white bg-[#f2c233] px-8 py-2 text-base font-semibold text-emerald-900 shadow-[0_20px_40px_rgba(242,194,51,0.45)] transition hover:bg-[#ffd65c] sm:inline-flex"
                   >
                     {t('newsletterButton')}
@@ -88,13 +88,15 @@ export default function Footer() {
                 </div>
                 <button
                   type="submit"
+                    disabled={sending}
                   className="inline-flex w-full max-w-2xl items-center justify-center rounded-full border-4 border-white bg-[#f2c233] px-8 py-3 text-base font-semibold text-emerald-900 shadow-[0_18px_35px_rgba(242,194,51,0.4)] transition hover:bg-[#ffd65c] sm:hidden"
                 >
                   {t('newsletterButton')}
                 </button>
               </form>
               <p className="mt-4 min-h-[1.25rem] text-sm text-emerald-50" aria-live="polite">
-                {showSuccess ? t('newsletterSuccess') : ''}
+                {result === 'success' ? t('newsletterSuccess') : null}
+                {result === 'failed' ? t('newsletterFailed') : null}
               </p>
             </div>
           </div>
@@ -108,44 +110,55 @@ export default function Footer() {
             <p className="text-lg text-emerald-100/90 leading-7">
               {t('footerDescription')}
             </p>
-            <div className="flex items-center gap-3">
-              <SocialLink href="#" label="Facebook" icon={<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8"><path d="M13 9h3V6h-3c-1.66 0-3 1.34-3 3v2H8v3h2v7h3v-7h2.5l.5-3H13V9Z"/></svg>} />
-              <SocialLink href="#" label="YouTube" icon={<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6"><path d="M21.8 8.001a3 3 0 0 0-2.11-2.124C18.37 5.5 12 5.5 12 5.5s-6.37 0-7.69.377A3 3 0 0 0 2.2 8.001C1.833 9.336 1.833 12 1.833 12s0 2.664.366 3.999a3 3 0 0 0 2.111 2.124C5.63 18.5 12 18.5 12 18.5s6.37 0 7.69-.377a3 3 0 0 0 2.11-2.124C22.167 14.664 22.167 12 22.167 12s0-2.664-.366-3.999ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>} />
-              <SocialLink href="#" label="LinkedIn" icon={<FaLinkedinIn />} />
-            </div>
+            {SOCIAL_LINKS.length > 0 ? (
+              <div className="flex items-center gap-3">
+                {SOCIAL_LINKS.map(({ label, href, icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+                  >
+                    {icon}
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
           <div className='pl-0 md:pl-16'>
             <h4 className="text-2xl font-semibold mb-4">{t('menu')}</h4>
             <ul className="space-y-2 text-emerald-100/90 text-lg">
-              <li><a href="/about" className="hover:underline">{t('about')}</a></li>
-              <li><a href="/programs" className="hover:underline">{t('programs')}</a></li>
-              <li><a href="/blog" className="hover:underline">{t('blog')}</a></li>
-              <li><a href="/gallery" className="hover:underline">{t('gallery')}</a></li>
+              <li><Link href="/about" className="hover:underline">{t('about')}</Link></li>
+              <li><Link href="/programs" className="hover:underline">{t('programs')}</Link></li>
+              <li><Link href="/blog" className="hover:underline">{t('blog')}</Link></li>
+              <li><Link href="/notice" className="hover:underline">{t('noticeBoard')}</Link></li>
+              <li><Link href="/gallery" className="hover:underline">{t('gallery')}</Link></li>
             </ul>
           </div>
           <div className='pl-0 md:pl-10'>
             <h4 className="text-2xl font-semibold mb-4">{t('joinUs')}</h4>
             <ul className="space-y-2 text-lg text-emerald-100/90">
-              <li><a href="/get-involved" className="hover:underline">{t('regularDonor')}</a></li>
-              <li><a href="/get-involved" className="hover:underline">{t('lifetimeMember')}</a></li>
-              <li><a href="/get-involved" className="hover:underline">{t('volunteer')}</a></li>
-              {/* <li><a href="#career" className="hover:underline">{t('career')}</a></li> */}
+              <li><Link href="/get-involved?tab=regular" className="hover:underline">{t('regularDonor')}</Link></li>
+              <li><Link href="/get-involved?tab=member" className="hover:underline">{t('lifetimeMember')}</Link></li>
+              <li><Link href="/get-involved?tab=volunteer" className="hover:underline">{t('volunteer')}</Link></li>
             </ul>
           </div>
           <div className=' pl-0 md:pl-15'>
             <h4 className="text-2xl font-semibold mb-4">{t('others')}</h4>
             <ul className="space-y-2  text-lg text-emerald-100/90">
-              <li><a href="/contact" className="hover:underline">{t('contact')}</a></li>
-              <li><a href="/term-and-condition" className="hover:underline">{t('termsConditions')}</a></li>
-              <li><a href="/privacy-policy" className="hover:underline">{t('privacyPolicy')}</a></li>
+              <li><Link href="/contact" className="hover:underline">{t('contact')}</Link></li>
+              <li><Link href="/term-and-condition" className="hover:underline">{t('termsConditions')}</Link></li>
+              <li><Link href="/privacy-policy" className="hover:underline">{t('privacyPolicy')}</Link></li>
             </ul>
           </div>
         </div>
         <div className="mt-10 border-t border-emerald-800/60 pt-4 text-center text-lg text-emerald-200">
-          {t('copyright')} © {year} {t('foundationName')} - {t('allRightsReserved')}।
+          {t('copyright')} © {year} {t('foundationName')} - {t('allRightsReserved')}
         </div>
         <div className=" pt-4 text-center text-lg text-emerald-200">
-          Developed by <a href="http://flexsoftr.com" className="hover:underline text-blue-400 text-xl pl-1" target="_blank" rel="noopener noreferrer">FlexSoftr</a>
+          Developed by <a href="https://flexsoftr.com" className="hover:underline text-blue-400 text-xl pl-1" target="_blank" rel="noopener noreferrer">FlexSoftr</a>
         </div>
       </Container>
     </footer>

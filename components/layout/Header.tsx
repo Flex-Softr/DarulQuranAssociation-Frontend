@@ -70,6 +70,36 @@ export default function Header(): React.ReactElement {
     };
   }, []);
 
+  // Close open menus after navigation, on Escape and on a click outside
+  const headerRef = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    setOpen(false);
+    setLangOpen(false);
+    setUserMenuOpen(false);
+  }, [pathname]);
+  React.useEffect(() => {
+    if (!open && !langOpen && !userMenuOpen) return;
+    const closeMenus = () => {
+      setLangOpen(false);
+      setUserMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      closeMenus();
+      setOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      // The drawer is outside the header element and handles its own clicks
+      if (!open && !headerRef.current?.contains(event.target as Node)) closeMenus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [open, langOpen, userMenuOpen]);
+
   const handleLogout = async () => {
     setUserMenuOpen(false);
     try {
@@ -103,30 +133,28 @@ export default function Header(): React.ReactElement {
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/90 border-b border-gray-200">
-      <Container className="h-20 flex items-center justify-between gap-2 xl:gap-4">
-        <div className="flex items-center gap-3 shrink-0">
-          
-          <Link href="/" className="inline-flex items-center gap-0">
-           <Image src={logo} alt="logo" width={76} height={76} className="hidden sm:block"/>
-           <Image src={logo} alt="logo" width={56} height={56} className="block sm:hidden"/>
-           <span className=" text-xl md:text-md font-bold leading-tight whitespace-nowrap">{formatFoundationName(t('foundationName'))}</span>
-          </Link>
-        </div>
+    <header ref={headerRef} className="print:hidden sticky top-0 z-40 w-full backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/90 border-b border-gray-200">
+      <Container className="h-20 flex items-center justify-between gap-2 2xl:gap-4">
+        <Link href="/" className="flex min-w-0 items-center gap-1">
+          <Image src={logo} alt="" width={76} height={76} priority className="h-11 w-11 shrink-0 object-contain sm:h-16 sm:w-16" />
+          <span className="min-w-0 text-[13px] font-bold leading-tight min-[400px]:text-base sm:whitespace-nowrap sm:text-xl xl:text-lg">
+            {formatFoundationName(t('foundationName'))}
+          </span>
+        </Link>
 
-        <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-sm mx-0 whitespace-nowrap shrink-0">
+        <nav className="hidden shrink-0 items-center gap-3 whitespace-nowrap xl:flex 2xl:gap-4">
           {navItems.map((item: NavItem, index: number) => {
             const href = `/${item.href}`;
-            const isActive = pathname === href || (href === '/' && pathname === '/') || (href !== '/' && pathname.startsWith(href));
+            const isActive = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={index}
-                className={`relative hover:text-brand text-base xl:text-[18px] transition-base whitespace-nowrap shrink-0 ${isActive ? 'text-brand' : ''}`}
+                className={`relative py-1 text-[15px] hover:text-brand transition-base ${isActive ? 'text-brand' : ''}`}
                 href={href as Route}
               >
                 {t(item.labelKey)}
                 {isActive && (
-                  <span className="absolute bottom-0 top-6 left-0 right-0 h-0.5 bg-brand"></span>
+                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-brand"></span>
                 )}
               </Link>
             );
@@ -145,15 +173,15 @@ export default function Header(): React.ReactElement {
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clipRule="evenodd"/></svg>
             </button>
             {langOpen && (
-              <ul className="absolute right-0 mt-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50 text-md" role="listbox">
+              <ul className="absolute end-0 mt-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50 text-md" role="listbox">
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{LANGUAGE_NAMES.en}</button>
+                  <button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{LANGUAGE_NAMES.en}</button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{LANGUAGE_NAMES.bn}</button>
+                  <button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{LANGUAGE_NAMES.bn}</button>
                 </li>
                 <li>
-                  <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{LANGUAGE_NAMES.ar}</button>
+                  <button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{LANGUAGE_NAMES.ar}</button>
                 </li>
               </ul>
             )}
@@ -171,21 +199,21 @@ export default function Header(): React.ReactElement {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-700" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5v1a5 5 0 1 1-10 0V7a5 5 0 0 1 5-5Zm0 12c4.418 0 8 2.239 8 5v1H4v-1c0-2.761 3.582-5 8-5Z"/></svg>
               </button>
               {userMenuOpen && (
-                <ul className="absolute right-0 mt-2 min-w-[160px] rounded-md border border-gray-200 bg-white shadow-lg z-50" role="menu">
+                <ul className="absolute end-0 mt-2 min-w-[160px] rounded-md border border-gray-200 bg-white shadow-lg z-50" role="menu">
                   <li>
-                    <Link href={userMenuTarget} className="block px-3 py-2 hover:bg-gray-50" onClick={() => setUserMenuOpen(false)}>My Profile</Link>
+                    <Link href={userMenuTarget} className="block px-3 py-2 hover:bg-gray-50" onClick={() => setUserMenuOpen(false)}>{t('myProfile')}</Link>
                   </li>
                   <li>
-                    <button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={handleLogout}>Logout</button>
+                    <button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={handleLogout}>{t('logoutLabel')}</button>
                   </li>
                 </ul>
               )}
             </div>
           )}
-          <Link href="/donation" className="shrink-0">
-            <Button className="rounded-lg bg-brand hover:bg-brand-dark text-white px-4 py-2 font-semibold transition-all hover:shadow-lg text-md md:text-lg whitespace-nowrap shrink-0">{t('donate')}</Button>
-          </Link>
-          <button className="lg:hidden inline-flex items-center justify-center p-2 rounded-md border border-gray-300 shrink-0" onClick={() => setOpen(true)} aria-label="Open menu">
+          <Button asChild className="shrink-0 px-3 text-sm sm:px-4 sm:text-base">
+            <Link href="/donation">{t('donate')}</Link>
+          </Button>
+          <button className="xl:hidden inline-flex items-center justify-center p-2 rounded-md border border-gray-300 shrink-0" onClick={() => setOpen(true)} aria-label="Open menu">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6"><path fillRule="evenodd" d="M3.75 5.25a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75Zm0 6a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75Zm.75 5.25a.75.75 0 0 0 0 1.5h15a.75.75 0 0 0 0-1.5h-15Z" clipRule="evenodd" /></svg>
           </button>
         </div>
@@ -195,9 +223,9 @@ export default function Header(): React.ReactElement {
       {open && mounted && createPortal(
         <>
           <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="fixed inset-y-0 left-0 z-50 w-80 max-w-[85%] !bg-white shadow-xl p-4 flex flex-col border-r border-gray-200" style={{ backgroundColor: '#ffffff' }}>
+          <div className="fixed inset-y-0 start-0 z-50 w-80 max-w-[85%] !bg-white shadow-xl p-4 flex flex-col border-r border-gray-200" style={{ backgroundColor: '#ffffff' }}>
             <div className="flex items-center justify-between border-b-2 border-gray-200 pb-4">
-            <Link href="/" className="inline-flex items-center gap-2">
+            <Link href="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-2">
            <Image src={logo} alt="logo" width={76} height={76} className="hidden sm:block"/>
            <Image src={logo} alt="logo" width={56} height={56} className="block sm:hidden"/>
            <span className="font-semibold text-xl md:text-xl">{formatFoundationName(t('foundationName'))}</span>
@@ -209,7 +237,7 @@ export default function Header(): React.ReactElement {
             <nav className="flex-1 space-y-1">
               {navItems.map((item: NavItem) => {
                 const href = `/${item.href}`;
-                const isActive = pathname === href || (href === '/' && pathname === '/') || (href !== '/' && pathname.startsWith(href));
+                const isActive = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
                 return (
                   <Link
                     key={item.href}
@@ -227,7 +255,7 @@ export default function Header(): React.ReactElement {
                 );
               })}
             </nav>
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <div className="relative">
                 <button onClick={()=>setLangOpen((v)=>!v)} className="px-3 py-1.5 text-sm rounded border border-gray-300 inline-flex items-center gap-2">
                   <span>{LANGUAGE_NAMES[lang]}</span>
@@ -235,23 +263,23 @@ export default function Header(): React.ReactElement {
                 </button>
                 {langOpen && (
                   <ul className="absolute left-0 bottom-full mb-1 min-w-[140px] rounded-md border border-gray-200 bg-white shadow-lg z-50 text-xl">
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{LANGUAGE_NAMES.en}</button></li>
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{LANGUAGE_NAMES.bn}</button></li>
-                    <li><button className="w-full text-left px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{LANGUAGE_NAMES.ar}</button></li>
+                    <li><button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('en')}>{LANGUAGE_NAMES.en}</button></li>
+                    <li><button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('bn')}>{LANGUAGE_NAMES.bn}</button></li>
+                    <li><button className="w-full text-start px-3 py-2 hover:bg-gray-50" onClick={()=>handleLanguageChange('ar')}>{LANGUAGE_NAMES.ar}</button></li>
                   </ul>
                 )}
               </div>
               {!authed ? (
-                <Link href="/login" onClick={() => setOpen(false)} className="ml-auto px-3 py-1.5 rounded border text-xl">{t('login')}</Link>
+                <Link href="/login" onClick={() => setOpen(false)} className="ms-auto px-3 py-1.5 rounded border text-base">{t('login')}</Link>
               ) : (
-                <div className="ml-auto flex items-center gap-2">
-                  <Link href={userMenuTarget} onClick={() => setOpen(false)} className="px-3 py-1.5 rounded border text-xl">My Profile</Link>
-                  <button onClick={() => { handleLogout(); setOpen(false); }} className="px-3 py-1.5 rounded border text-xl">Logout</button>
+                <div className="ms-auto flex items-center gap-2">
+                  <Link href={userMenuTarget} onClick={() => setOpen(false)} className="px-3 py-1.5 rounded border text-base">{t('myProfile')}</Link>
+                  <button onClick={() => { handleLogout(); setOpen(false); }} className="px-3 py-1.5 rounded border text-base">{t('logoutLabel')}</button>
                 </div>
               )}
-              <Link href="/donation" onClick={() => setOpen(false)} className="shrink-0">
-                <Button className="px-3 py-1.5 text-xl whitespace-nowrap shrink-0">{t('donate')}</Button>
-              </Link>
+              <Button asChild className="shrink-0 px-3 text-base">
+                <Link href="/donation" onClick={() => setOpen(false)}>{t('donate')}</Link>
+              </Button>
             </div>
           </div>
         </>,

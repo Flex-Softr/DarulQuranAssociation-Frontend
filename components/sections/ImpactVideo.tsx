@@ -56,7 +56,7 @@ export default function ImpactVideo(): React.ReactElement {
         >
           <div className="relative aspect-[16/12] md:aspect-[16/9] w-full">
             <Image
-              src="/img/hero.png"
+              src="/img/hero.webp"
               alt={videoTitle}
               fill
               sizes="(min-width: 1024px) 1024px, 100vw"

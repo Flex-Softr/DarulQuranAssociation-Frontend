@@ -203,7 +203,7 @@ export const createVolunteerApplication = async (
       if (applicationData.previousBatch) {
         formData.append("previousBatch", applicationData.previousBatch);
       }
-      if (applicationData.previousBeneficiariesCount) {
+      if (applicationData.previousBeneficiariesCount !== undefined) {
         formData.append("previousBeneficiariesCount", String(applicationData.previousBeneficiariesCount));
       }
     }

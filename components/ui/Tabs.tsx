@@ -16,7 +16,9 @@ type TabsProps = {
 };
 
 export default function Tabs({ items, initialId, className }: TabsProps): React.ReactElement {
-  const [active, setActive] = React.useState<string>(initialId || items[0]?.id);
+  const [active, setActive] = React.useState<string>(
+    items.some((item) => item.id === initialId) ? initialId! : items[0]?.id
+  );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const idx = items.findIndex(i => i.id === active);
@@ -43,7 +45,7 @@ export default function Tabs({ items, initialId, className }: TabsProps): React.
               key={t.id}
               role="tab"
               aria-selected={isActive}
-              className={`flex items-center gap-3 px-6 py-4 rounded-[16px] transition border ${
+              className={`flex items-center gap-3 px-4 py-3 sm:px-6 sm:py-4 rounded-[16px] transition border ${
                 isActive
                   ? 'bg-emerald-100 border-emerald-100 text-emerald-900'
                   : 'bg-white border-transparent text-emerald-800 hover:bg-emerald-50'

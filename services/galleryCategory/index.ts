@@ -1,4 +1,3 @@
-import { api } from '@/config';
 import apiClient from '@/lib/apiClient';
 import { PaginationInfo } from '@/types/pagination';
 
@@ -37,26 +36,6 @@ type GalleryCategoryQueryParams = {
   page?: number;
   limit?: number;
   searchTerm?: string;
-};
-
-export const getAllGalleryCategoriesPublic = async (): Promise<GalleryCategoryResponse<GalleryCategory[]>> => {
-  try {
-    const response = await fetch(`${api.baseUrl}/gallery-category`, { method: "GET" });
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching gallery categories:', error);
-    return { success: true, data: [] };
-  }
-};
-
-export const getGalleryCategoryByIdPublic = async (id: string): Promise<GalleryCategoryResponse<GalleryCategory>> => {
-  try {
-    const response = await fetch(`${api.baseUrl}/gallery-category/${id}`, { method: "GET" });
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching gallery category by id:', error);
-    return { success: true, data: undefined as unknown as GalleryCategory };
-  }
 };
 
 

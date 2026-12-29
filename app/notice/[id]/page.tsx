@@ -1,51 +1,37 @@
-import React from 'react';
-import Container from '../../../components/layout/Container';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import NoticeDetail from '../../../components/notice/NoticeDetail';
-import { getNoticeByIdPublic } from '../../../services/notices';
+import { pageMetadata } from '../../../lib/seo';
+import { getNotice } from '../../../services/public';
 
-export default async function NoticeDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<React.ReactElement> {
-  const { id } = await params;
+type Props = { params: Promise<{ id: string }> };
 
-  // Fetch from backend
-  const { data } = await getNoticeByIdPublic(id);
-
-  const notice = data
-    ? {
-        id: data.id ?? id,
-        title: data.title,
-        date: data.date,
-        tag: data.category,
-        excerpt: data.subTitle,
-        category: data.category,
-        fullContent: data.fullContent,
-        href: `/notice/${data.id ?? id}`,
-      }
-    : null;
-
-  if (!notice) {
-    return (
-      <div className="py-16">
-        <Container>
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">Notice Not Found</h1>
-            <p className="text-gray-600 mb-6">The notice you're looking for doesn't exist.</p>
-            <a href="/notice" className="text-emerald-700 hover:text-emerald-800 font-semibold">
-              ← Back to Notice Board
-            </a>
-          </div>
-        </Container>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <NoticeDetail notice={notice} />
-    </div>
-  );
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const notice = await getNotice((await params).id);
+  if (!notice) return {};
+  return pageMetadata({
+    title: notice.title,
+    description: notice.subTitle || notice.fullContent,
+    path: `/notice/${notice.id}`,
+    type: 'article',
+    publishedTime: notice.date,
+  });
 }
 
+export default async function NoticeDetailPage({ params }: Props) {
+  const notice = await getNotice((await params).id);
+  if (!notice) notFound();
+
+  return (
+    <NoticeDetail
+      notice={{
+        id: notice.id,
+        title: notice.title,
+        date: notice.date,
+        tag: notice.category || undefined,
+        excerpt: notice.subTitle || undefined,
+        fullContent: notice.fullContent,
+      }}
+    />
+  );
+}

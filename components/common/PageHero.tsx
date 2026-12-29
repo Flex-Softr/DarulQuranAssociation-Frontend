@@ -7,7 +7,7 @@ type Props = {
   overlayClassName?: string;
 };
 
-export default function PageHero({ title, imageSrc = '/img/hero.png', overlayClassName }: Props): React.ReactElement {
+export default function PageHero({ title, imageSrc = '/img/hero.webp', overlayClassName }: Props): React.ReactElement {
   return (
     <section className="relative overflow-hidden">
       <div

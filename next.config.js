@@ -20,7 +20,8 @@ const SECURITY_HEADERS = [
       `img-src 'self' data: blob: https://images.unsplash.com https://*.googleusercontent.com http://localhost:5000 http://localhost:5002 http://127.0.0.1:5000 http://127.0.0.1:5002 https://i.ytimg.com https://img.youtube.com https://api.darulquranfoundation.org https://api.darulquranwelfareassociation.org ${API_ORIGIN}`.trim(),
       "font-src 'self' https://fonts.gstatic.com data:",
       `connect-src 'self' http://localhost:5000 http://localhost:5002 http://127.0.0.1:5000 http://127.0.0.1:5002 https://*.sslcommerz.com https://translate.googleapis.com https://youtu.be https://www.youtube.com https://*.googleapis.com https://api.darulquranfoundation.org https://api.darulquranwelfareassociation.org https://img.youtube.com ${API_ORIGIN}`.trim(),
-      "frame-src 'self' https://www.youtube.com https://youtube.com https://*.youtube.com https://img.youtube.com",
+      // www.google.com: the map on the contact page
+      "frame-src 'self' https://www.google.com https://www.youtube.com https://youtube.com https://*.youtube.com https://img.youtube.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",
@@ -90,6 +91,11 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "api.darulquranfoundation.org",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "api.darulquranwelfareassociation.org",
         pathname: "/**",
       },
     ],

@@ -1,360 +1,125 @@
-// import Container from '../../components/layout/Container';
-// import Pagination from '../../components/ui/Pagination';
-// import Gallery from '../../components/sections/Gallery';
-// import type { Route } from 'next';
-// import Link from 'next/link';
-// import PageHero from '../../components/common/PageHero';
-// import { GetGallery } from '../../services/gallery';
-
-// const CATEGORY_OPTIONS = ['Flood', 'Food Distribution', 'Self Reliance', 'Qurbani', 'Winter Relief'] as const;
-// const ALL_CATEGORY = 'All';
-
-// const getValidCategory = (value?: string | null): string => {
-//   if (!value) return ALL_CATEGORY;
-//   return CATEGORY_OPTIONS.includes(value as (typeof CATEGORY_OPTIONS)[number]) ? value : ALL_CATEGORY;
-// };
-
-// const deriveYearsFromItems = (items: { year?: number; createdAt?: string }[]) => {
-//   const yearSet = new Set<number>();
-//   items.forEach((item) => {
-//     const fromYearProp = item.year;
-//     if (fromYearProp) {
-//       yearSet.add(fromYearProp);
-//       return;
-//     }
-//     if (item.createdAt) {
-//       const parsedYear = Number(new Date(item.createdAt).getFullYear());
-//       if (!Number.isNaN(parsedYear)) yearSet.add(parsedYear);
-//     }
-//   });
-//   return Array.from(yearSet).sort((a, b) => b - a);
-// };
-
-// export default async function GalleryPage({ searchParams }: { searchParams?: { page?: string; year?: string; category?: string; type?: string } }) {
-//   const current = Math.max(1, Number(searchParams?.page || '1'));
-//   const selectedYear = searchParams?.year ? Number(searchParams.year) : undefined;
-//   const normalizedCategory = getValidCategory(searchParams?.category);
-//   const type = searchParams?.type === 'video' ? 'video' : 'image';
-//   const perPage = 12;
-
-//   const data = await GetGallery({
-//     page: current,
-//     limit: perPage,
-//     year: selectedYear,
-//     category: normalizedCategory === ALL_CATEGORY ? undefined : normalizedCategory,
-//     type,
-//   });
-//   const totalPages = Math.max(1, Math.ceil((data.total || 0) / perPage));
-//   const pageItems = data.items;
-//   const availableYears = deriveYearsFromItems(pageItems);
-
-//   const makeHref = (p: number, overrides?: { year?: number | null; category?: string; type?: string }): Route => {
-//     const qs = new URLSearchParams();
-//     qs.set('page', String(p));
-//     const yearValue = overrides?.year ?? selectedYear ?? null;
-//     const categoryValue = overrides?.category ?? normalizedCategory;
-//     const typeValue = overrides?.type ?? type;
-//     if (yearValue) {
-//       qs.set('year', String(yearValue));
-//     }
-//     if (categoryValue && categoryValue !== ALL_CATEGORY) {
-//       qs.set('category', categoryValue);
-//     }
-//     if (typeValue) {
-//       qs.set('type', typeValue);
-//     }
-//     return `/gallery?${qs.toString()}` as Route;
-//   };
-
-//   return (
-//     <div className="py-0">
-//       <PageHero title="ছবিসমূহ" />
-//       <Container>
-//         <div className="py-12 md:py-16">
-//           {/* Type Tabs */}
-//           <div className="flex items-center justify-center gap-4 mb-8 md:mb-12">
-//             {['image', 'video'].map((t) => (
-//               <Link
-//                 key={t}
-//                 href={makeHref(1, { type: t })}
-//                 className={`px-6 py-3 rounded-full border font-semibold transition-all ${
-//                   type === t
-//                     ? 'bg-brand text-white border-brand shadow-md'
-//                     : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-//                 }`}
-//               >
-//                 {t === 'image' ? 'ছবি' : 'ভিডিও'}
-//               </Link>
-//             ))}
-//           </div>
-
-//           <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 lg:gap-12">
-//             {/* Left category filter */}
-//             <aside className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 h-max sticky top-8">
-//               <h3 className="text-lg font-bold text-emerald-900 mb-4">Categories</h3>
-//               <div className="space-y-2">
-//                 {[ALL_CATEGORY, ...CATEGORY_OPTIONS].map((c) => {
-//                   const selected = normalizedCategory === c;
-//                   return (
-//                     <Link
-//                       key={c}
-//                       href={makeHref(1, { category: c, year: selectedYear ?? null })}
-//                       className={`block rounded-lg px-4 py-3 transition-all ${
-//                         selected
-//                           ? 'bg-white text-brand font-semibold shadow-sm border border-brand/20'
-//                           : 'hover:bg-white/60 text-gray-700'
-//                       }`}
-//                     >
-//                       {c === ALL_CATEGORY ? 'All' : c}
-//                     </Link>
-//                   );
-//                 })}
-//               </div>
-//             </aside>
-
-//             {/* Right content */}
-//             <div className="space-y-8">
-//               {/* Year tabs */}
-//               <div className="relative overflow-x-auto pb-2">
-//                 <div className="flex items-center gap-3 min-w-max">
-//                   <Link
-//                     href={makeHref(1, { year: null })}
-//                     className={`px-5 py-2.5 rounded-full border font-medium transition-all whitespace-nowrap ${
-//                       !selectedYear
-//                         ? 'bg-brand text-white border-brand shadow-md'
-//                         : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-//                     }`}
-//                   >
-//                     All Years
-//                   </Link>
-//                   {availableYears.map((y) => {
-//                     const selected = selectedYear === y;
-//                     return (
-//                       <Link
-//                         key={y}
-//                         href={makeHref(1, { year: y })}
-//                         className={`px-5 py-2.5 rounded-full border font-medium transition-all whitespace-nowrap ${
-//                           selected
-//                             ? 'bg-brand text-white border-brand shadow-md'
-//                             : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-//                         }`}
-//                       >
-//                         {y}
-//                       </Link>
-//                     );
-//                   })}
-//                 </div>
-//               </div>
-
-//               {/* Grid */}
-//               <div className="mb-8">
-//                 <Gallery items={pageItems.map((i) => ({ id: i.id, src: i.src, alt: i.alt, type: i.type }))} show={false} />
-//               </div>
-
-//               {/* Pagination */}
-//               <div className="mt-12 md:mt-16">
-//                 <Pagination currentPage={current} totalPages={totalPages} makeHref={makeHref} />
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </Container>
-//     </div>
-//   );
-// }
-
-
-import Container from '../../components/layout/Container';
-import Pagination from '../../components/ui/Pagination';
-import Gallery from '../../components/sections/Gallery';
-import type { Route } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import type { Route } from 'next';
 import TranslatablePageHero from '../../components/common/TranslatablePageHero';
-//import { useI18n } from '../../components/i18n/LanguageProvider';
-import { GetGallery } from '../../services/gallery';
-import { getAllGalleryCategoriesPublic } from '../../services/galleryCategory';
-import config from '../../config';
-import GalleryTypeTabs from '../../components/gallery/GalleryTypeTabs';
+import GalleryGrid from '../../components/gallery/GalleryGrid';
+import { LocalNumber, T, Translated } from '../../components/i18n/T';
+import Container from '../../components/layout/Container';
+import EmptyState from '../../components/ui/EmptyState';
+import Pagination from '../../components/ui/Pagination';
+import { buildHref, paginate } from '../../lib/paginate';
+import { pageMetadata } from '../../lib/seo';
+import { getGallery } from '../../services/public';
 
-// const categoryOptions = ['Flood', 'Food Distribution', 'Self Reliance', 'Qurbani', 'Winter Relief'] as const;
-const ALL_CATEGORY = 'All';
+const PER_PAGE = 12;
 
-// const getValidCategory = (value?: string | null): string => {
-//   if (!value) return ALL_CATEGORY;
-//   return categoryOptions.includes(value as (typeof categoryOptions)[number]) ? value : ALL_CATEGORY;
-// };
-const getValidCategory = (value: string | null | undefined, availableCategories: string[]): string => {
-  if (!value) return ALL_CATEGORY;
-  return availableCategories.includes(value) ? value : ALL_CATEGORY;
-};
+export const metadata = pageMetadata({
+  title: 'গ্যালারি',
+  description: 'দারুল কুরআন ওয়েলফেয়ার এসোসিয়েশনের কার্যক্রমের ছবি ও ভিডিও।',
+  path: '/gallery',
+});
 
-const deriveYearsFromItems = (items: { year?: number; createdAt?: string }[]) => {
-  const yearSet = new Set<number>();
-  items.forEach((item) => {
-    const fromYearProp = item.year;
-    if (fromYearProp) {
-      yearSet.add(fromYearProp);
-      return;
-    }
-    if (item.createdAt) {
-      const parsedYear = Number(new Date(item.createdAt).getFullYear());
-      if (!Number.isNaN(parsedYear)) yearSet.add(parsedYear);
-    }
-  });
-  return Array.from(yearSet).sort((a, b) => b - a);
-};
+type Filters = { type: 'image' | 'video'; category?: string; year?: number };
 
-export default async function GalleryPage({ searchParams }: { searchParams?: Promise<{ page?: string; year?: string; category?: string; type?: string }> }) {
-  const params = await searchParams;
-  const current = Math.max(1, Number(params?.page || '1'));
-  const selectedYear = params?.year ? Number(params.year) : undefined;
-  const type = params?.type === 'video' ? 'video' : 'image';
-  const perPage = 12;
-  //const { t } = useI18n();
-  // Fetch categories dynamically
-   const categories = await getAllGalleryCategoriesPublic();
-  // const categories = await fetch(`${config.api.baseUrl}/gallery-category`, {
-  //   method: 'GET',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   // next: { tags: ['gallery'] } as any,
-  // });
-  // //console.log(categories);
-  // if (!categories.ok) {
-  //   throw new Error('Failed to fetch categories');
-  // }
-  // const categoriesData = await categories.json();
-  //console.log(categoriesData);
-  const categoryOptions = categories.data?.map((cat: any) => cat.title).filter((title: any): title is string => Boolean(title)) ?? [];
-  const normalizedCategory = getValidCategory(params?.category, categoryOptions);
+const hrefFor = ({ type, category, year }: Filters, page?: number) =>
+  buildHref('/gallery', { type: type === 'video' ? type : undefined, category, year, page });
 
-  const data = await GetGallery({
-    page: current,
-    limit: perPage,
-    year: selectedYear,
-    category: normalizedCategory === ALL_CATEGORY ? undefined : normalizedCategory,
-    type,
-  });
-  const totalPages = Math.max(1, Math.ceil((data.total || 0) / perPage));
-  const pageItems = data.items;
-  const availableYears = deriveYearsFromItems(pageItems);
-
-  const makeHref = (p: number, overrides?: { year?: number | null; category?: string; type?: string }): Route => {
-    const qs = new URLSearchParams();
-    qs.set('page', String(p));
-    const yearValue = overrides?.year ?? selectedYear ?? null;
-    const categoryValue = overrides?.category ?? normalizedCategory;
-    const typeValue = overrides?.type ?? type;
-    if (yearValue) {
-      qs.set('year', String(yearValue));
-    }
-    if (categoryValue && categoryValue !== ALL_CATEGORY) {
-      qs.set('category', categoryValue);
-    }
-    if (typeValue) {
-      qs.set('type', typeValue);
-    }
-    return `/gallery?${qs.toString()}` as Route;
-  };
-
+function Pill({ href, selected, children }: { href: string; selected: boolean; children: ReactNode }) {
   return (
-    <div className="py-0">
-     <TranslatablePageHero translationKey="galleryImages" />
-      <Container>
-        <div className="py-12 md:py-16">
-          {/* Type Tabs */}
-          <GalleryTypeTabs
-  currentType={type}
-  imageHref={makeHref(1, { type: "image" })}
-  videoHref={makeHref(1, { type: "video" })}
-/>
-          {/* <div className="flex items-center justify-center gap-4 mb-8 md:mb-12">
-            {['image', 'video'].map((a) => (
-              <Link
-                key={a}
-                href={makeHref(1, { type: a })}
-                className={`px-6 py-3 rounded-full border font-semibold transition-all ${
-                  type === a
-                    ? 'bg-brand text-white border-brand shadow-md'
-                    : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-                }`}
-                >
-                  {a === 'image' ? 'Image' : 'Video'}
-              </Link>
-            ))}
-          </div> */}
-
-          <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 lg:gap-12">
-            {/* Left category filter */}
-            <aside className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 h-max sticky top-8">
-              <h3 className="text-lg font-bold text-emerald-900 mb-4">Categories</h3>
-              <div className="space-y-2">
-                {[ALL_CATEGORY, ...categoryOptions].map((c) => {
-                  const selected = normalizedCategory === c;
-                  return (
-                    <Link
-                      key={c}
-                      href={makeHref(1, { category: c, year: selectedYear ?? null })}
-                      className={`block rounded-lg px-4 py-3 transition-all ${
-                        selected
-                          ? 'bg-white text-brand font-semibold shadow-sm border border-brand/20'
-                          : 'hover:bg-white/60 text-gray-700'
-                      }`}
-                    >
-                      {c === ALL_CATEGORY ? 'All' : c}
-                    </Link>
-                  );
-                })}
-              </div>
-            </aside>
-
-            {/* Right content */}
-            <div className="space-y-8 bg-white z-20 py-10 md:py-0">
-              {/* Year tabs */}
-              <div className="relative overflow-x-auto pb-2">
-                <div className="flex items-center gap-3 min-w-max">
-                  <Link
-                    href={makeHref(1, { year: null })}
-                    className={`px-5 py-2.5 rounded-full border font-medium transition-all whitespace-nowrap ${
-                      !selectedYear
-                        ? 'bg-brand text-white border-brand shadow-md'
-                        : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-                    }`}
-                  >
-                    All Years
-                  </Link>
-                  {availableYears.map((y) => {
-                    const selected = selectedYear === y;
-                    return (
-                      <Link
-                        key={y}
-                        href={makeHref(1, { year: y })}
-                        className={`px-5 py-2.5 rounded-full border font-medium transition-all whitespace-nowrap ${
-                          selected
-                            ? 'bg-brand text-white border-brand shadow-md'
-                            : 'bg-white hover:bg-gray-50 border-gray-300 text-gray-700'
-                        }`}
-                      >
-                        {y}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Grid */}
-              <div className="mb-8">
-                <Gallery items={pageItems.map((i) => ({ id: i.id, src: i.src, alt: i.alt, type: i.type }))} show={false} />
-              </div>
-
-              {/* Pagination */}
-              <div className="mt-12 md:mt-16">
-                <Pagination currentPage={current} totalPages={totalPages} makeHref={makeHref} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </Container>
-    </div>
+    <Link
+      href={href as Route}
+      aria-current={selected ? 'true' : undefined}
+      className={`whitespace-nowrap rounded-full border px-5 py-2.5 font-medium transition-colors ${
+        selected ? 'border-brand bg-brand text-white shadow-md' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+      }`}
+    >
+      {children}
+    </Link>
   );
 }
 
+function CategoryLink({ href, selected, children }: { href: string; selected: boolean; children: ReactNode }) {
+  return (
+    <Link
+      href={href as Route}
+      aria-current={selected ? 'true' : undefined}
+      className={`block whitespace-nowrap rounded-lg border px-4 py-2.5 transition-colors lg:whitespace-normal ${
+        selected ? 'border-brand/20 bg-white font-semibold text-brand shadow-sm' : 'border-transparent text-gray-700 hover:bg-white/60'
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+type Props = { searchParams: Promise<{ page?: string; year?: string; category?: string; type?: string }> };
+
+export default async function GalleryPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const type = params.type === 'video' ? 'video' : 'image';
+  const all = await getGallery(type);
+
+  // Filters are built from the pictures themselves, so every choice leads to a result
+  const categories = Array.from(new Set(all.map((item) => item.category).filter(Boolean)));
+  const years = Array.from(new Set(all.flatMap((item) => item.year ?? []))).sort((a, b) => b - a);
+  const category = params.category || undefined;
+  const year = Number(params.year) || undefined;
+
+  const filtered = all.filter((item) => (!category || item.category === category) && (!year || item.year === year));
+  const { items, currentPage, totalPages } = paginate(filtered, params.page, PER_PAGE);
+
+  return (
+    <>
+      <TranslatablePageHero translationKey="gallery" />
+      <Container className="py-12 md:py-16">
+        <nav className="mb-10 flex justify-center gap-4">
+          <Pill href={hrefFor({ type: 'image' })} selected={type === 'image'}>
+            <T k="image" />
+          </Pill>
+          <Pill href={hrefFor({ type: 'video' })} selected={type === 'video'}>
+            <T k="video" />
+          </Pill>
+        </nav>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+          <aside className="h-max min-w-0 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 lg:sticky lg:top-28 lg:p-6">
+            <h2 className="mb-3 text-lg font-bold text-emerald-900">
+              <T k="galleryCategories" />
+            </h2>
+            <nav className="flex gap-2 overflow-x-auto lg:block lg:space-y-2">
+              <CategoryLink href={hrefFor({ type, year })} selected={!category}>
+                <T k="all" />
+              </CategoryLink>
+              {categories.map((name) => (
+                <CategoryLink key={name} href={hrefFor({ type, year, category: name })} selected={category === name}>
+                  <Translated>{name}</Translated>
+                </CategoryLink>
+              ))}
+            </nav>
+          </aside>
+
+          <div className="min-w-0 space-y-8">
+            {years.length > 0 ? (
+              <nav className="flex gap-3 overflow-x-auto pb-2">
+                <Pill href={hrefFor({ type, category })} selected={!year}>
+                  <T k="allYears" />
+                </Pill>
+                {years.map((value) => (
+                  <Pill key={value} href={hrefFor({ type, category, year: value })} selected={year === value}>
+                    <LocalNumber value={value} plain />
+                  </Pill>
+                ))}
+              </nav>
+            ) : null}
+            {items.length > 0 ? <GalleryGrid items={items} /> : <EmptyState filtered={Boolean(category || year)} />}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              makeHref={(page) => hrefFor({ type, category, year }, page)}
+            />
+          </div>
+        </div>
+      </Container>
+    </>
+  );
+}

@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import type { Route } from 'next';
 import Container from '../../components/layout/Container';
 import { useI18n } from '../../components/i18n/LanguageProvider';
 
@@ -12,17 +14,17 @@ type JoinItem = {
 
 const items: ReadonlyArray<JoinItem> = [
   {
-    href: '/get-involved',
+    href: '/get-involved?tab=regular',
     titleKey: 'regularDonor' as keyof ReturnType<typeof useI18n>['t'],
     gradient: 'from-emerald-600 via-emerald-600 to-emerald-700',
   },
   {
-    href: '/get-involved',
+    href: '/get-involved?tab=member',
     titleKey: 'lifetimeMember' as keyof ReturnType<typeof useI18n>['t'],
     gradient: 'from-sky-500 via-sky-500 to-sky-600',
   },
   {
-    href: '/get-involved',
+    href: '/get-involved?tab=volunteer',
     titleKey: 'volunteer' as keyof ReturnType<typeof useI18n>['t'],
     gradient: 'from-amber-400 via-amber-400 to-amber-500',
   },
@@ -32,7 +34,7 @@ const items: ReadonlyArray<JoinItem> = [
 function JoinCard({ href, titleKey, gradient }: JoinItem) {
   const { t } = useI18n();
   return (
-    <a href={href} className="group block">
+    <Link href={href as Route} className="group block">
       <div className={`rounded-3xl p-1 border border-dashed border-emerald-700/40`}> 
         <div className={`rounded-2xl h-40 sm:h-44 w-full bg-gradient-to-br ${gradient} 
           text-white flex items-center justify-center text-2xl sm:text-3xl font-extrabold 
@@ -40,7 +42,7 @@ function JoinCard({ href, titleKey, gradient }: JoinItem) {
           {t(titleKey)}
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
