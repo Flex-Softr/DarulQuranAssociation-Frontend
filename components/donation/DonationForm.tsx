@@ -160,7 +160,7 @@ export default function DonationForm({ purposes }: DonationFormProps): React.Rea
   const amountError = submitted && !amount ? t('amountError') : null;
 
   return (
-    <div className="relative rounded-3xl border border-brand/30 bg-brand/50 backdrop-blur-3xl p-6 sm:p-8 lg:p-10 shadow-2xl overflow-visible w-[300px] md: w-[500px] lg:w-[1100px] ">
+    <div className="relative rounded-3xl border border-brand/30 bg-brand/50 backdrop-blur-3xl p-6 sm:p-8 lg:p-10 shadow-2xl overflow-visible w-full max-w-[1100px]">
       {/* Decorative gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-brand/15 via-brand/10 to-brand/5 opacity-50 rounded-3xl "></div>
       
