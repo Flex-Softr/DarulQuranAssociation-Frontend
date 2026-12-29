@@ -1,3 +1,4 @@
+import { toDateInput } from '../../../lib/dashboardFormat';
 import type { Donation, DonationStatus, GetAllDonationsParams } from '../../../services/donations';
 
 export type StatusFilter = DonationStatus | 'all';
@@ -31,13 +32,10 @@ export const toQuery = ({ q, status, fund, from, to }: Filters): GetAllDonations
   endDate: isDay(to) ? new Date(`${to}T23:59:59.999`).toISOString() : undefined,
 });
 
-const day = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
 export type Period = { value: string; label: string; from: string; to: string };
 
 export const periods = (now = new Date()): Period[] => {
-  const at = (year: number, month: number, date: number) => day(new Date(year, month, date));
+  const at = (year: number, month: number, date: number) => toDateInput(new Date(year, month, date));
   const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
   return [
     { value: 'any', label: 'Any date', from: '', to: '' },

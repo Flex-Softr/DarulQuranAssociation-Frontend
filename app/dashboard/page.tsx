@@ -20,10 +20,10 @@ const TASKS: Task[] = [
 ];
 
 const ADD = [
-  { label: 'Program', href: '/dashboard/programs' },
-  { label: 'Activity', href: '/dashboard/blogs' },
-  { label: 'Notice', href: '/dashboard/notices' },
-  { label: 'Gallery photo', href: '/dashboard/gallery' },
+  { label: 'Program', href: '/dashboard/programs/new' },
+  { label: 'Activity', href: '/dashboard/blogs/new' },
+  { label: 'Notice', href: '/dashboard/notices/new' },
+  { label: 'Gallery photo', href: '/dashboard/gallery?new=1' },
 ];
 
 function Attention({ isAdmin }: { isAdmin: boolean }) {
@@ -97,7 +97,7 @@ export default function DashboardPage(): React.ReactElement {
         title={firstLine}
         description={today || '\u00a0'}
         actions={ADD.map((item) => (
-          <Link key={item.label} href={`${item.href}?new=1` as Route} className={buttonClass()}>
+          <Link key={item.label} href={item.href as Route} className={buttonClass()}>
             <Plus aria-hidden className="h-[18px] w-[18px]" />
             {item.label}
           </Link>
