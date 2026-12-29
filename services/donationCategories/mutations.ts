@@ -19,7 +19,13 @@ export const updateDonationCategory = async (
   id: string,
   categoryData: Partial<DonationCategoryInput>
 ): Promise<DonationCategoryResponse<DonationCategory>> => {
-  const { body, headers } = buildRequestPayload({ ...categoryData });
+  const payload: Record<string, unknown> = { ...categoryData };
+  // null is dropped on the way to the backend, so amounts that were switched off came back.
+  // An empty list clears them.
+  (['daily', 'monthly', 'amount'] as const).forEach((key) => {
+    if (payload[key] === null) payload[key] = [];
+  });
+  const { body, headers } = buildRequestPayload(payload);
   const { data } = await apiClient.put(`/donation-categories/${id}`, body, headers ? { headers } : undefined);
   return unwrap<DonationCategory>(data);
 };
